@@ -57,11 +57,11 @@ In case you are looking for pre-made change comparison action, check out the thi
 
 ## Renamed files
 
-The `include_renamed_paths` input controls Git rename detection. It defaults to `true`. The `array` output then contains both paths of a renamed file.
+The `include-renamed-paths` input controls Git rename detection. It defaults to `true`. The `array` output then contains both paths of a renamed file.
 
 For example, if a commit moves `scripts/build.sh` to `tools/build.sh`, the array contains both paths. A pattern such as `scripts/**` matches the change.
 
-Set `include_renamed_paths` to `false` to use Git rename detection. The array then contains only the new path.
+Set `include-renamed-paths` to `false` to use Git rename detection. The array then contains only the new path.
 
 The CLI keeps Git rename detection by default. Use `compare-changes --find --no-renames` to list both paths.
 
@@ -69,7 +69,7 @@ The CLI keeps Git rename detection by default. Use `compare-changes --find --no-
 
 | Input                   | Required | Default | Description                                   |
 | ----------------------- | -------- | ------- | --------------------------------------------- |
-| `include_renamed_paths` | No       | `true`  | Include both paths when Git detects a rename. |
+| `include-renamed-paths` | No       | `true`  | Include both paths when Git detects a rename. |
 
 ## Validation example
 
