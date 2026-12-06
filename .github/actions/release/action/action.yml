@@ -54,7 +54,7 @@ runs:
       run: |
         .release/render.sh "$action-changes-action" --output "release-$action"
     - name: Commit changes
-      uses: ./.github/actions/commit-changes
+      uses: $/.github/actions/commit-changes
       with:
         author: anttiharju[bot]
         committer: anttiharju[bot]

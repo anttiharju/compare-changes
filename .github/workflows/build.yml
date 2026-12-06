@@ -5,10 +5,14 @@ on:
     branches:
       - main
 
+concurrency:
+  group: build
+  queue: max
+
 jobs:
   plan:
     name: Plan
-    uses: ./.github/workflows/plan.yml
+    uses: $/.github/workflows/plan.yml
     permissions:
       contents: read
       packages: write
@@ -38,39 +42,31 @@ jobs:
           persist-credentials: true
 
       - name: GitHub
-        uses: ./.github/actions/release/github
+        uses: $/.github/actions/release/github
         with:
           version: ${{ needs.plan.outputs.version }}
 
       - name: Nix User Repository
-        uses: ./.github/actions/release/nur-packages
+        uses: $/.github/actions/release/nur-packages
         with:
           version: ${{ needs.plan.outputs.version }}
           anttiharju-bot-id: ${{ vars.ANTTIHARJU_BOT_ID }}
           anttiharju-bot-private-key: ${{ secrets.ANTTIHARJU_BOT_PRIVATE_KEY }}
 
       - name: crates.io
-        uses: ./.github/actions/release/crate
+        uses: $/.github/actions/release/crate
         with:
           version: ${{ needs.plan.outputs.version }}
 
       - name: Homebrew tap
-        uses: ./.github/actions/release/homebrew-tap
+        uses: $/.github/actions/release/homebrew-tap
         with:
-          version: ${{ needs.plan.outputs.version }}
-          anttiharju-bot-id: ${{ vars.ANTTIHARJU_BOT_ID }}
-          anttiharju-bot-private-key: ${{ secrets.ANTTIHARJU_BOT_PRIVATE_KEY }}
-
-      - name: compare-changes-action
-        uses: ./.github/actions/release/action
-        with:
-          action: compare
           version: ${{ needs.plan.outputs.version }}
           anttiharju-bot-id: ${{ vars.ANTTIHARJU_BOT_ID }}
           anttiharju-bot-private-key: ${{ secrets.ANTTIHARJU_BOT_PRIVATE_KEY }}
 
       - name: find-changes-action
-        uses: ./.github/actions/release/action
+        uses: $/.github/actions/release/action
         with:
           action: find
           version: ${{ needs.plan.outputs.version }}
@@ -78,15 +74,23 @@ jobs:
           anttiharju-bot-private-key: ${{ secrets.ANTTIHARJU_BOT_PRIVATE_KEY }}
 
       - name: filter-changes-action
-        uses: ./.github/actions/release/action
+        uses: $/.github/actions/release/action
         with:
           action: filter
           version: ${{ needs.plan.outputs.version }}
           anttiharju-bot-id: ${{ vars.ANTTIHARJU_BOT_ID }}
           anttiharju-bot-private-key: ${{ secrets.ANTTIHARJU_BOT_PRIVATE_KEY }}
 
+      - name: compare-changes-action
+        uses: $/.github/actions/release/action
+        with:
+          action: compare
+          version: ${{ needs.plan.outputs.version }}
+          anttiharju-bot-id: ${{ vars.ANTTIHARJU_BOT_ID }}
+          anttiharju-bot-private-key: ${{ secrets.ANTTIHARJU_BOT_PRIVATE_KEY }}
+
       - name: Documentation
-        uses: ./.github/actions/release/documentation
+        uses: $/.github/actions/release/documentation
 
       - name: Lock release immutability
         env:

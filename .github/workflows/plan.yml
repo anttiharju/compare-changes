@@ -47,7 +47,7 @@ jobs:
         name: Install Nix
         uses: cachix/install-nix-action@v31
         with:
-          nix_path: nixpkgs=channel:nixos-26.05
+          nix_path: nixpkgs=channel:nixpkgs-26.11
           extra_nix_config: |
             trusted-substituters = https://cache.nixos.org https://nix-community.cachix.org https://anttiharju.cachix.org
             trusted-public-keys = cache.nixos.org-1:6NCHdD59X431o0gWypbMrAURkbJ16ZPMQFGspcDShjY= nix-community.cachix.org-1:mB9FSh9qf2dCimDSUo8Zy7bkq5CX+/rkCWyvRCYg3Fs= anttiharju.cachix.org-1:1/w1vNdGsG6EynEoWhjJLJ2rxqde2BP+wkKM+YdOxMQ=
@@ -150,20 +150,20 @@ jobs:
 
       - name: Detect changes
         id: changed
-        uses: ./.github/actions/detect-changes
+        uses: $/.github/actions/detect-changes
         with:
           changes: ${{ steps.changes.outputs.array }}
 
       - if: always() && !cancelled() && (steps.changed.outputs.rust == 'true' || steps.changed.outputs.release == 'true' || github.event_name == 'push')
         id: semantic
         name: Require semantic version label
-        uses: ./.github/actions/semver-label
+        uses: $/.github/actions/semver-label
         with:
           require: ${{ steps.changed.outputs.rust == 'true' || steps.changed.outputs.release == 'true' }}
 
       - if: always() && !cancelled() && (steps.changed.outputs.rust == 'true' || github.event_name == 'push')
         name: Cache
-        uses: ./.github/actions/cache
+        uses: $/.github/actions/cache
 
       - if: always() && !cancelled() && (steps.changed.outputs.rust == 'true' || github.event_name == 'push')
         run: cargo build --locked --all-features --target aarch64-apple-darwin
@@ -195,7 +195,7 @@ jobs:
 
       - if: always() && !cancelled() && steps.changed.outputs.compare-changes-action == 'true' && github.event_name != 'push' && steps.semantic.outputs.type != 'major'
         name: Test action (release binary)
-        uses: ./.release/compare-changes-action/.output
+        uses: ./.release/compare-changes-action/.output # zizmor: ignore[self-repository] render.sh generates this action at runtime, so $/ syntax will not find it
         with:
           paths: |
             .release/compare-changes-action/**
@@ -204,7 +204,7 @@ jobs:
           changes: ${{ steps.changes.outputs.array }}
       - if: always() && !cancelled() && steps.changed.outputs.compare-changes-action == 'true' && github.event_name != 'push' && steps.semantic.outputs.type != 'major'
         name: Test chained use (release binary)
-        uses: ./.release/compare-changes-action/.output
+        uses: ./.release/compare-changes-action/.output # zizmor: ignore[self-repository] render.sh generates this action at runtime, so $/ syntax will not find it
         with:
           paths: |
             .release/compare-changes-action/**
@@ -231,7 +231,7 @@ jobs:
       - if: always() && !cancelled() && (steps.changed.outputs.compare-changes-action == 'true' || github.event_name == 'push' || steps.changed.outputs.rust == 'true')
         name: Test action (compiled binary)
         id: action
-        uses: ./.release/compare-changes-action/.output
+        uses: ./.release/compare-changes-action/.output # zizmor: ignore[self-repository] render.sh generates this action at runtime, so $/ syntax will not find it
         with:
           paths: |
             .release/compare-changes-action/**
@@ -260,7 +260,7 @@ jobs:
       - if: always() && !cancelled()
         name: action-validator
         run: |
-          git ls-files -z '.github/workflows/*.yml' '*/action.yml' | xargs --null action-validator --verbose
+          git ls-files -z '.github/workflows/*.yml' '*/action.yml' ':(exclude).github/workflows/build.yml' | xargs --null action-validator --verbose
 
       - if: always() && !cancelled() && (steps.changed.outputs.actionlint == 'true' || github.event_name == 'push')
         name: actionlint
@@ -294,7 +294,7 @@ jobs:
 
       - if: always() && !cancelled() && (steps.changed.outputs.homebrew-tap == 'true' || github.event_name == 'push')
         name: Rubocop formula
-        uses: ./.github/actions/rubocop-formula
+        uses: $/.github/actions/rubocop-formula
 
       - if: always() && !cancelled() && (steps.changed.outputs.shellcheck == 'true' || github.event_name == 'push')
         name: shellcheck

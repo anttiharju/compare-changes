@@ -42,7 +42,7 @@ runs:
       run: |
         .release/render.sh nur-packages -o "$output"
     - name: Commit changes
-      uses: ./.github/actions/commit-changes
+      uses: $/.github/actions/commit-changes
       with:
         author: anttiharju[bot]
         committer: anttiharju[bot]
