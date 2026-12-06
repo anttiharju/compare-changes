@@ -35,7 +35,7 @@ runs:
       run: |
         .release/render.sh homebrew-tap --output release-homebrew-tap/Formula
     - name: Commit changes
-      uses: ./.github/actions/commit-changes
+      uses: $/.github/actions/commit-changes
       with:
         author: anttiharju[bot]
         committer: anttiharju[bot]

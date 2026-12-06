@@ -150,20 +150,20 @@ jobs:
 
       - name: Detect changes
         id: changed
-        uses: ./.github/actions/detect-changes
+        uses: $/.github/actions/detect-changes
         with:
           changes: ${{ steps.changes.outputs.array }}
 
       - if: always() && !cancelled() && (steps.changed.outputs.rust == 'true' || steps.changed.outputs.release == 'true' || github.event_name == 'push')
         id: semantic
         name: Require semantic version label
-        uses: ./.github/actions/semver-label
+        uses: $/.github/actions/semver-label
         with:
           require: ${{ steps.changed.outputs.rust == 'true' || steps.changed.outputs.release == 'true' }}
 
       - if: always() && !cancelled() && (steps.changed.outputs.rust == 'true' || github.event_name == 'push')
         name: Cache
-        uses: ./.github/actions/cache
+        uses: $/.github/actions/cache
 
       - if: always() && !cancelled() && (steps.changed.outputs.rust == 'true' || github.event_name == 'push')
         run: cargo build --locked --all-features --target aarch64-apple-darwin
@@ -195,7 +195,7 @@ jobs:
 
       - if: always() && !cancelled() && steps.changed.outputs.compare-changes-action == 'true' && github.event_name != 'push' && steps.semantic.outputs.type != 'major'
         name: Test action (release binary)
-        uses: ./.release/compare-changes-action/.output
+        uses: $/.release/compare-changes-action/.output
         with:
           paths: |
             .release/compare-changes-action/**
@@ -204,7 +204,7 @@ jobs:
           changes: ${{ steps.changes.outputs.array }}
       - if: always() && !cancelled() && steps.changed.outputs.compare-changes-action == 'true' && github.event_name != 'push' && steps.semantic.outputs.type != 'major'
         name: Test chained use (release binary)
-        uses: ./.release/compare-changes-action/.output
+        uses: $/.release/compare-changes-action/.output
         with:
           paths: |
             .release/compare-changes-action/**
@@ -231,7 +231,7 @@ jobs:
       - if: always() && !cancelled() && (steps.changed.outputs.compare-changes-action == 'true' || github.event_name == 'push' || steps.changed.outputs.rust == 'true')
         name: Test action (compiled binary)
         id: action
-        uses: ./.release/compare-changes-action/.output
+        uses: $/.release/compare-changes-action/.output
         with:
           paths: |
             .release/compare-changes-action/**
@@ -294,7 +294,7 @@ jobs:
 
       - if: always() && !cancelled() && (steps.changed.outputs.homebrew-tap == 'true' || github.event_name == 'push')
         name: Rubocop formula
-        uses: ./.github/actions/rubocop-formula
+        uses: $/.github/actions/rubocop-formula
 
       - if: always() && !cancelled() && (steps.changed.outputs.shellcheck == 'true' || github.event_name == 'push')
         name: shellcheck
