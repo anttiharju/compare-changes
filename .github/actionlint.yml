@@ -1,4 +1,9 @@
 paths:
+  # actionlint does not support repository-root "$/" paths in "uses"
+  .github/workflows/**/*.yml:
+    ignore:
+      - '^reusable workflow call "\$/[^"]+" at "uses" is not following the format '
+      - '^specifying action "\$/[^"]+" in invalid format because ref is missing\.'
   .github/workflows/build.yml:
     ignore:
       - '^unexpected key "queue" for "concurrency" section\.'
