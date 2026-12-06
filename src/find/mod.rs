@@ -1,6 +1,7 @@
 use serde_json::Value;
 use std::env;
 use std::fs;
+use std::path::Path;
 use std::process::Command;
 
 const INITIAL_PUSH_BEFORE: &str = "0000000000000000000000000000000000000000";
@@ -89,7 +90,7 @@ fn is_empty_payload(value: &Value) -> bool {
     }
 }
 
-fn write_output(files: &[String]) -> Result<(), String> {
+fn write_output(array: &str) -> Result<(), String> {
     let Ok(github_output) = env::var("GITHUB_OUTPUT") else {
         return Ok(());
     };
@@ -98,10 +99,7 @@ fn write_output(files: &[String]) -> Result<(), String> {
         return Ok(());
     }
 
-    let output_line = format!(
-        "array={}\n",
-        serde_json::to_string(files).map_err(|e| format!("Failed to serialize changed files: {}", e))?
-    );
+    let output_line = format!("array={}\n", array);
     use std::io::Write;
     let mut handle = fs::OpenOptions::new()
         .create(true)
@@ -127,13 +125,17 @@ fn print_changes(files: &[String]) {
     }
 }
 
-pub fn run(debug: bool, no_renames: bool) -> Result<(), String> {
+pub fn run(debug: bool, no_renames: bool, output_file: Option<&Path>) -> Result<(), String> {
     let event_name = get_event_name()?;
     let event_data = get_event_data(debug)?;
     let diff_base = fetch_diff_base(&event_name, &event_data)?;
     let files = run_git_diff(diff_base.as_deref(), no_renames)?;
+    let array = serde_json::to_string(&files).map_err(|e| format!("Failed to serialize changed files: {}", e))?;
 
-    write_output(&files)?;
+    if let Some(path) = output_file {
+        crate::output_file::write(path, &array)?;
+    }
+    write_output(&array)?;
     print_changes(&files);
 
     Ok(())

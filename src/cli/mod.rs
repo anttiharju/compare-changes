@@ -1,4 +1,5 @@
-use clap::Parser;
+use clap::builder::{NonEmptyStringValueParser, TypedValueParser};
+use clap::{ArgGroup, Parser};
 use std::path::PathBuf;
 
 mod style;
@@ -8,7 +9,8 @@ use style::get_style;
 #[command(
     version,
     about = "Compare or filter changed files with wildcard paths, or find changed files from GitHub event context with --find.",
-    styles = get_style()
+    styles = get_style(),
+    group(ArgGroup::new("array_output").multiple(true).args(["find", "filter"]))
 )]
 pub struct Args {
     /// Find changed files from the git diff base inferred from GitHub Actions event context
@@ -38,6 +40,10 @@ pub struct Args {
     /// JSON array string, for example '["foo/bar", "baz"]'
     #[arg(short, long, value_name = "JSON", required_unless_present_any = ["find", "validate"])]
     pub changes: Option<String>,
+
+    /// Also write the JSON array of --find or --filter to FILE, replacing its content and creating missing parent directories
+    #[arg(long, value_name = "FILE", requires = "array_output", value_parser = NonEmptyStringValueParser::new().map(PathBuf::from))]
+    pub output_file: Option<PathBuf>,
 
     /// Enable debug output
     #[arg(short, long)]
