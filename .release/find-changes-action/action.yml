@@ -6,7 +6,7 @@ branding:
   color: blue
 inputs:
   include-renamed-paths:
-    description: "Include both the old and new paths of renamed files (true/false)"
+    description: "If true (default), the action lists both the old and new paths of a renamed file. If false, it lists only the new path for renames that Git detects."
     required: false
     default: "true"
 runs:
