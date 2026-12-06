@@ -5,7 +5,7 @@ branding:
   icon: check-circle
   color: blue
 inputs:
-  include-renamed-paths:
+  include-old-path-on-rename:
     description: "If true (default), the action lists both the old and new paths of a renamed file. If false, it lists only the new path for renames that Git detects."
     required: false
     default: "true"
@@ -74,7 +74,7 @@ runs:
       shell: sh
       env:
         BINARY: ${{ steps.check.outputs.directory }}/compare-changes
-        INCLUDE_RENAMED_PATHS: "${{ inputs.include-renamed-paths }}"
+        INCLUDE_RENAMED_PATHS: "${{ inputs.include-old-path-on-rename }}"
       run: |
         "$$GITHUB_ACTION_PATH/scripts/run.sh"
 
@@ -94,7 +94,7 @@ runs:
         GITHUB_TOKEN: ${{ github.token }}
         GIT_CONFIG_COUNT: "1"
         GIT_CONFIG_KEY_0: http.${{ github.server_url }}/.extraheader
-        INCLUDE_RENAMED_PATHS: "${{ inputs.include-renamed-paths }}"
+        INCLUDE_RENAMED_PATHS: "${{ inputs.include-old-path-on-rename }}"
       run: |
         "$$GITHUB_ACTION_PATH/scripts/run-push.sh"
 
