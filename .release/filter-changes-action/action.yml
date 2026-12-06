@@ -1,5 +1,6 @@
 name: "Filter changes"
 description: "Filter a JSON array of changed files with one GitHub Actions path pattern."
+author: "Antti Harju"
 branding:
   icon: filter
   color: green

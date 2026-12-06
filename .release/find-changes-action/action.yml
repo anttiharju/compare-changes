@@ -1,5 +1,6 @@
 name: "Find changes"
 description: "Outputs a JSON array of changed files for downstream actions."
+author: "Antti Harju"
 branding:
   icon: check-circle
   color: blue
