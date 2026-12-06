@@ -55,6 +55,12 @@ In case you are looking for pre-made change comparison action, check out the thi
 
 [filter-changes-action](https://github.com/anttiharju/filter-changes-action) filters this action's `array` output. Its `filter` input accepts one path pattern, and its `changes` input accepts the original array. Its `array` output contains only matching files.
 
+## Renamed files
+
+The action disables Git rename detection. Thus, the `array` output contains both the old and the new path of a renamed file. For example, if a commit moves `scripts/build.sh` to `tools/build.sh`, the array contains both paths, and the pattern `scripts/**` matches the change.
+
+By default, the CLI keeps Git rename detection, so `compare-changes --find` lists only the new path of a renamed file. The CLI equivalent of this action is `compare-changes --find --no-renames`.
+
 ## Validation example
 
 ```sh

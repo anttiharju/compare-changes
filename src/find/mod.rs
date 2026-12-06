@@ -35,13 +35,18 @@ fn fetch_diff_base(event_name: &str, event_data: &Value) -> Result<Option<String
     }
 }
 
-fn run_git_diff(comparison_point: Option<&str>) -> Result<Vec<String>, String> {
+fn run_git_diff(comparison_point: Option<&str>, no_renames: bool) -> Result<Vec<String>, String> {
     let Some(comparison_point) = comparison_point else {
         return Ok(vec![]);
     };
 
-    let output = Command::new("git")
-        .args(["-c", "core.quotePath=false", "diff", "--name-only", "-z", comparison_point])
+    let mut command = Command::new("git");
+    command.args(["-c", "core.quotePath=false", "diff", "--name-only", "-z"]);
+    if no_renames {
+        command.arg("--no-renames");
+    }
+    let output = command
+        .arg(comparison_point)
         .output()
         .map_err(|e| format!("Error running git diff against {}: {}", comparison_point, e))?;
 
@@ -122,11 +127,11 @@ fn print_changes(files: &[String]) {
     }
 }
 
-pub fn run(debug: bool) -> Result<(), String> {
+pub fn run(debug: bool, no_renames: bool) -> Result<(), String> {
     let event_name = get_event_name()?;
     let event_data = get_event_data(debug)?;
     let diff_base = fetch_diff_base(&event_name, &event_data)?;
-    let files = run_git_diff(diff_base.as_deref())?;
+    let files = run_git_diff(diff_base.as_deref(), no_renames)?;
 
     write_output(&files)?;
     print_changes(&files);

@@ -11,7 +11,7 @@ fn main() {
     let args = cli::parse_args();
 
     if args.find {
-        if let Err(err) = find::run(args.debug) {
+        if let Err(err) = find::run(args.debug, args.no_renames) {
             eprintln!("{}", err);
             std::process::exit(exitcode::find_error());
         }
