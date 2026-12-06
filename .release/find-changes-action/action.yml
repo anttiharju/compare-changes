@@ -3,6 +3,11 @@ description: "Outputs a JSON array of changed files for downstream actions."
 branding:
   icon: check-circle
   color: blue
+inputs:
+  include_renamed_paths:
+    description: "Include both the old and new paths of renamed files (true/false)"
+    required: false
+    default: "true"
 runs:
   using: "composite"
   steps:
@@ -68,6 +73,7 @@ runs:
       shell: sh
       env:
         BINARY: ${{ steps.check.outputs.directory }}/compare-changes
+        INCLUDE_RENAMED_PATHS: "${{ inputs.include_renamed_paths }}"
       run: |
         "$$GITHUB_ACTION_PATH/scripts/run.sh"
 
@@ -87,6 +93,7 @@ runs:
         GITHUB_TOKEN: ${{ github.token }}
         GIT_CONFIG_COUNT: "1"
         GIT_CONFIG_KEY_0: http.${{ github.server_url }}/.extraheader
+        INCLUDE_RENAMED_PATHS: "${{ inputs.include_renamed_paths }}"
       run: |
         "$$GITHUB_ACTION_PATH/scripts/run-push.sh"
 

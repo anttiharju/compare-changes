@@ -1,4 +1,9 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-"$BINARY" --find --no-renames
+args=(--find)
+if [[ "$INCLUDE_RENAMED_PATHS" == "true" ]]; then
+  args+=(--no-renames)
+fi
+
+"$BINARY" "${args[@]}"
