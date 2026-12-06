@@ -195,7 +195,7 @@ jobs:
 
       - if: always() && !cancelled() && steps.changed.outputs.compare-changes-action == 'true' && github.event_name != 'push' && steps.semantic.outputs.type != 'major'
         name: Test action (release binary)
-        uses: $/.release/compare-changes-action/.output
+        uses: ./.release/compare-changes-action/.output # zizmor: ignore[self-repository] render.sh generates this action at runtime, so $/ syntax will not find it
         with:
           paths: |
             .release/compare-changes-action/**
@@ -204,7 +204,7 @@ jobs:
           changes: ${{ steps.changes.outputs.array }}
       - if: always() && !cancelled() && steps.changed.outputs.compare-changes-action == 'true' && github.event_name != 'push' && steps.semantic.outputs.type != 'major'
         name: Test chained use (release binary)
-        uses: $/.release/compare-changes-action/.output
+        uses: ./.release/compare-changes-action/.output # zizmor: ignore[self-repository] render.sh generates this action at runtime, so $/ syntax will not find it
         with:
           paths: |
             .release/compare-changes-action/**
@@ -231,7 +231,7 @@ jobs:
       - if: always() && !cancelled() && (steps.changed.outputs.compare-changes-action == 'true' || github.event_name == 'push' || steps.changed.outputs.rust == 'true')
         name: Test action (compiled binary)
         id: action
-        uses: $/.release/compare-changes-action/.output
+        uses: ./.release/compare-changes-action/.output # zizmor: ignore[self-repository] render.sh generates this action at runtime, so $/ syntax will not find it
         with:
           paths: |
             .release/compare-changes-action/**
