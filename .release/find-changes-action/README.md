@@ -41,8 +41,6 @@ jobs:
       - name: Find changes
         id: changes
         uses: anttiharju/find-changes-action@v${PKG_MAJOR_VERSION}
-        with:
-          output-file: changes.json
 
       - name: Echo changed files
         shell: sh

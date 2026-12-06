@@ -27,15 +27,12 @@ jobs:
       - name: Find changes
         id: changes
         uses: anttiharju/find-changes-action@v${PKG_MAJOR_VERSION}
-        with:
-          output-file: changes.json
 
       - id: filter
         uses: anttiharju/filter-changes-action@v${PKG_MAJOR_VERSION}
         with:
           changes: ${{ steps.changes.outputs.array }}
           filter: .github/** # we are only interested in CI shell scripts
-          output-file: filtered-changes.json
 
       - id: shellcheck
         uses: anttiharju/compare-changes-action@v${PKG_MAJOR_VERSION}
