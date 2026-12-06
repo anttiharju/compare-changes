@@ -1,5 +1,6 @@
 name: Compare changes
 description: "Conditionally run jobs and steps based on find-changes-action output."
+author: "Antti Harju"
 branding:
   icon: minimize-2
   color: orange

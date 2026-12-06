@@ -15,6 +15,10 @@ pub struct Args {
     #[arg(short, long, default_value_t = false, conflicts_with_all = ["workflow", "paths", "changes", "validate", "filter"])]
     pub find: bool,
 
+    /// Disable git rename detection, so that --find lists both the old and the new path of a renamed file
+    #[arg(long, default_value_t = false, requires = "find", conflicts_with_all = ["workflow", "paths", "changes", "validate", "filter"])]
+    pub no_renames: bool,
+
     /// Return a JSON array of changed files that match one path pattern
     #[arg(long, default_value_t = false, requires = "paths", conflicts_with_all = ["find", "validate", "workflow"])]
     pub filter: bool,

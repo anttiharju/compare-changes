@@ -295,6 +295,56 @@ fn test_find_preserves_git_pathnames() {
 
 #[cfg(unix)]
 #[test]
+fn test_find_no_renames_lists_both_paths() {
+    let temp = tempdir().unwrap();
+    run_git(&temp, &["init", "--quiet"]);
+    run_git(&temp, &["config", "user.email", "test@example.com"]);
+    run_git(&temp, &["config", "user.name", "Test User"]);
+    run_git(&temp, &["config", "commit.gpgSign", "false"]);
+    run_git(&temp, &["config", "diff.renames", "true"]);
+
+    fs::create_dir(temp.path().join("old")).unwrap();
+    fs::write(temp.path().join("old/file.sh"), "unchanged").unwrap();
+    run_git(&temp, &["add", "--all"]);
+    run_git(&temp, &["commit", "--quiet", "-m", "baseline"]);
+
+    run_git(&temp, &["mv", "old", "new"]);
+    run_git(&temp, &["commit", "--quiet", "-m", "renamed path"]);
+
+    let event_path = temp.path().join("event.json");
+    let output_path = temp.path().join("github-output.txt");
+    fs::write(&event_path, r#"{"pull_request":{}}"#).unwrap();
+
+    let cases: &[(&[&str], &[&str])] = &[
+        (&["--find"], &["new/file.sh"]),
+        (&["--find", "--no-renames"], &["new/file.sh", "old/file.sh"]),
+    ];
+    for (args, expected) in cases {
+        fs::write(&output_path, "").unwrap();
+        let output = cargo_bin_cmd!("compare-changes")
+            .current_dir(temp.path())
+            .args(*args)
+            .env("GITHUB_EVENT_NAME", "pull_request")
+            .env("GITHUB_EVENT_PATH", &event_path)
+            .env("GITHUB_OUTPUT", &output_path)
+            .output()
+            .unwrap();
+
+        assert!(
+            output.status.success(),
+            "compare-changes {:?} failed:\n{}",
+            args,
+            String::from_utf8_lossy(&output.stderr)
+        );
+
+        let github_output = fs::read_to_string(&output_path).unwrap();
+        let files: Vec<String> = serde_json::from_str(github_output.trim().strip_prefix("array=").unwrap()).unwrap();
+        assert_eq!(files, *expected, "arguments: {:?}", args);
+    }
+}
+
+#[cfg(unix)]
+#[test]
 fn test_validate_action_paths() {
     let temp = tempdir().unwrap();
     run_git(&temp, &["init", "--quiet"]);
