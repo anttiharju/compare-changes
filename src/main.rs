@@ -2,6 +2,7 @@ mod cli;
 mod exitcode;
 mod filter;
 mod find;
+mod output_file;
 mod parse;
 mod validate;
 
@@ -11,7 +12,7 @@ fn main() {
     let args = cli::parse_args();
 
     if args.find {
-        if let Err(err) = find::run(args.debug, args.no_renames) {
+        if let Err(err) = find::run(args.debug, args.no_renames, args.output_file.as_deref()) {
             eprintln!("{}", err);
             std::process::exit(exitcode::find_error());
         }
@@ -83,7 +84,7 @@ fn main() {
 
     if args.filter {
         let pattern = inline_paths.expect("--paths is required with --filter");
-        if let Err(err) = filter::run(pattern, &file_refs) {
+        if let Err(err) = filter::run(pattern, &file_refs, args.output_file.as_deref()) {
             eprintln!("{}", err);
             std::process::exit(exitcode::filter_error());
         }

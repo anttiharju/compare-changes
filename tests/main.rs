@@ -200,6 +200,7 @@ fn test_filter_cli_rejects_invalid_inputs() {
         (&["--paths", "docs/**"], 2),
         (&["--changes", "[]"], 2),
         (&["--workflow", "template.yml", "--changes", "[]"], 2),
+        (&["--paths", "docs/**", "--changes", "[]", "--output-file", ""], 2),
         (&["--find"], 2),
         (&["--validate"], 2),
     ];
@@ -228,6 +229,100 @@ fn test_filter_cli_output_write_failure() {
     assert_eq!(output.status.code(), Some(6));
     assert!(String::from_utf8_lossy(&output.stderr).contains("Failed to write GITHUB_OUTPUT"));
     assert!(output.stdout.is_empty());
+}
+
+#[test]
+fn test_filter_cli_output_file() {
+    let temp = tempdir().unwrap();
+    let work = temp.path().join("work");
+    fs::create_dir(&work).unwrap();
+    let github_output = temp.path().join("github-output.txt");
+    let files = [
+        "src/main.rs",
+        "docs/setup.sh",
+        "docs/quote\"name.md",
+        "docs/\u{e9}vil.md",
+        "docs/trailing.md ",
+    ];
+    let array = serde_json::to_string(&files[1..]).unwrap();
+
+    let run = |output_file: Option<&str>| {
+        fs::write(&github_output, "").unwrap();
+        let mut command = cargo_bin_cmd!("compare-changes");
+        command
+            .current_dir(&work)
+            .args(["--filter", "--paths", "docs/**", "--changes"])
+            .arg(serde_json::to_string(&files).unwrap())
+            .env("GITHUB_OUTPUT", &github_output);
+        if let Some(path) = output_file {
+            command.args(["--output-file", path]);
+        }
+        let output = command.output().unwrap();
+        assert!(output.status.success(), "{}", String::from_utf8_lossy(&output.stderr));
+        assert_eq!(String::from_utf8(output.stdout).unwrap(), format!("array={}\n", array));
+        assert_eq!(fs::read_to_string(&github_output).unwrap(), format!("array={}\n", array));
+    };
+
+    run(None);
+    assert_eq!(fs::read_dir(&work).unwrap().count(), 0, "no file is created without --output-file");
+
+    run(Some("changes.json"));
+    assert_eq!(fs::read_to_string(work.join("changes.json")).unwrap(), format!("{}\n", array));
+
+    let nested = work.join("nested/dir/changes.json");
+    run(Some("nested/dir/changes.json"));
+    assert_eq!(fs::read_to_string(&nested).unwrap(), format!("{}\n", array));
+
+    fs::write(&nested, "x".repeat(1000)).unwrap();
+    run(Some("nested/dir/changes.json"));
+    assert_eq!(fs::read_to_string(&nested).unwrap(), format!("{}\n", array));
+}
+
+#[test]
+fn test_filter_cli_output_file_write_failure() {
+    let temp = tempdir().unwrap();
+    let github_output = temp.path().join("github-output.txt");
+    fs::write(temp.path().join("file"), "").unwrap();
+
+    let cases = [
+        (temp.path().to_path_buf(), "Failed to write output file"),
+        (temp.path().join("file/changes.json"), "Failed to create directory"),
+    ];
+    for (path, message) in cases {
+        let output = cargo_bin_cmd!("compare-changes")
+            .args(["--filter", "--paths", "docs/**", "--changes", "[]", "--output-file"])
+            .arg(&path)
+            .env("GITHUB_OUTPUT", &github_output)
+            .output()
+            .unwrap();
+        assert_eq!(output.status.code(), Some(6), "path: {:?}", path);
+        assert!(String::from_utf8_lossy(&output.stderr).contains(message), "path: {:?}", path);
+        assert!(output.stdout.is_empty(), "path: {:?}", path);
+        assert!(!github_output.exists(), "a failed write leaves no partial output, path: {:?}", path);
+    }
+}
+
+#[test]
+fn test_output_file_requires_find_or_filter() {
+    let temp = tempdir().unwrap();
+    let cases: &[&[&str]] = &[
+        &["--workflow", "template.yml", "--changes", "[]"],
+        &["--paths", "docs/**", "--changes", "[]"],
+        &["--validate"],
+    ];
+
+    for args in cases {
+        let output = cargo_bin_cmd!("compare-changes")
+            .current_dir(temp.path())
+            .args(*args)
+            .args(["--output-file", "changes.json"])
+            .env_remove("GITHUB_OUTPUT")
+            .output()
+            .unwrap();
+        assert_eq!(output.status.code(), Some(2), "arguments: {:?}", args);
+        assert!(!output.stderr.is_empty(), "arguments: {:?}", args);
+        assert!(!temp.path().join("changes.json").exists(), "arguments: {:?}", args);
+    }
 }
 
 #[cfg(unix)]
@@ -341,6 +436,53 @@ fn test_find_no_renames_lists_both_paths() {
         let files: Vec<String> = serde_json::from_str(github_output.trim().strip_prefix("array=").unwrap()).unwrap();
         assert_eq!(files, *expected, "arguments: {:?}", args);
     }
+}
+
+#[cfg(unix)]
+#[test]
+fn test_find_output_file() {
+    let temp = tempdir().unwrap();
+    run_git(&temp, &["init", "--quiet"]);
+    run_git(&temp, &["config", "user.email", "test@example.com"]);
+    run_git(&temp, &["config", "user.name", "Test User"]);
+    run_git(&temp, &["config", "commit.gpgSign", "false"]);
+
+    fs::write(temp.path().join("baseline.txt"), "baseline").unwrap();
+    run_git(&temp, &["add", "--all"]);
+    run_git(&temp, &["commit", "--quiet", "-m", "baseline"]);
+
+    fs::write(temp.path().join("quote\"name.sh"), "changed").unwrap();
+    run_git(&temp, &["add", "--all"]);
+    run_git(&temp, &["commit", "--quiet", "-m", "changed path"]);
+
+    let event_path = temp.path().join("event.json");
+    let github_output = temp.path().join("github-output.txt");
+    fs::write(&event_path, r#"{"pull_request":{}}"#).unwrap();
+
+    let find = |output_file: &Path| {
+        cargo_bin_cmd!("compare-changes")
+            .current_dir(temp.path())
+            .args(["--find", "--output-file"])
+            .arg(output_file)
+            .env("GITHUB_EVENT_NAME", "pull_request")
+            .env("GITHUB_EVENT_PATH", &event_path)
+            .env("GITHUB_OUTPUT", &github_output)
+            .output()
+            .unwrap()
+    };
+
+    let array = r#"["quote\"name.sh"]"#;
+    let output_file = temp.path().join("nested/changes.json");
+    let output = find(&output_file);
+    assert!(output.status.success(), "{}", String::from_utf8_lossy(&output.stderr));
+    assert_eq!(fs::read_to_string(&output_file).unwrap(), format!("{}\n", array));
+    assert_eq!(fs::read_to_string(&github_output).unwrap(), format!("array={}\n", array));
+
+    fs::remove_file(&github_output).unwrap();
+    let output = find(temp.path());
+    assert_eq!(output.status.code(), Some(4));
+    assert!(String::from_utf8_lossy(&output.stderr).contains("Failed to write output file"));
+    assert!(!github_output.exists(), "a failed write leaves no partial output");
 }
 
 #[cfg(unix)]

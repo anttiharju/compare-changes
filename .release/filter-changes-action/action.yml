@@ -11,6 +11,10 @@ inputs:
   changes:
     description: "JSON array of changed files (from anttiharju/find-changes-action)"
     required: true
+  output-file:
+    description: "Optional file path for the JSON array. Relative paths start at the workspace directory."
+    required: false
+    default: ""
   debug:
     description: "Enable compare-changes --debug output (true/false)"
     required: false
@@ -67,6 +71,7 @@ runs:
         BINARY: "${{ steps.check.outputs.directory }}/compare-changes"
         FILTER: "${{ inputs.filter }}"
         CHANGES: "${{ inputs.changes }}"
+        OUTPUT_FILE: "${{ inputs.output-file }}"
         DEBUG: "${{ inputs.debug }}"
       run: |
         "$$GITHUB_ACTION_PATH/scripts/run.sh"

@@ -67,9 +67,17 @@ The CLI keeps Git rename detection by default. Use `compare-changes --find --no-
 
 ## Inputs
 
-| Input                        | Required | Default | Description                                     |
-| ---------------------------- | -------- | ------- | ----------------------------------------------- |
-| `include-old-path-on-rename` | No       | `true`  | Include the old path when Git detects a rename. |
+| Input                        | Required | Default | Description                                                                        |
+| ---------------------------- | -------- | ------- | ---------------------------------------------------------------------------------- |
+| `include-old-path-on-rename` | No       | `true`  | Include the old path when Git detects a rename.                                    |
+| `output-file`                | No       | `""`    | File path for the JSON array. The action creates no file when this input is empty. |
+
+## Output file
+
+The action does not create a file when `output-file` is empty.
+When set, the action writes the JSON array and a trailing newline to the file.
+The action replaces existing content and creates missing parent directories.
+Relative paths start at `$$GITHUB_WORKSPACE`. Absolute paths remain unchanged.
 
 ## Validation example
 

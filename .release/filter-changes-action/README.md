@@ -52,11 +52,12 @@ The ShellCheck command checks tracked shell scripts under `.github/` when the st
 
 ## Inputs
 
-| Input     | Required | Description                                             |
-| --------- | -------- | ------------------------------------------------------- |
-| `changes` | Yes      | JSON array of changed file paths.                       |
-| `filter`  | Yes      | One path pattern, applied to each file independently.   |
-| `debug`   | No       | Enable diagnostic output. The default value is `false`. |
+| Input         | Required | Description                                               |
+| ------------- | -------- | --------------------------------------------------------- |
+| `changes`     | Yes      | JSON array of changed file paths.                         |
+| `filter`      | Yes      | One path pattern, applied to each file independently.     |
+| `output-file` | No       | File path for the JSON array. The default value is empty. |
+| `debug`       | No       | Enable diagnostic output. The default value is `false`.   |
 
 ## Output
 
@@ -64,6 +65,13 @@ The `array` output contains a JSON array of matching file paths.
 If no files match, the output is `[]`.
 The action evaluates each file path independently against the `filter` pattern with the compare-changes library.
 Matching file paths remain unchanged.
+
+## Output file
+
+The action does not create a file when `output-file` is empty.
+When set, the action writes the JSON array and a trailing newline to the file.
+The action replaces existing content and creates missing parent directories.
+Relative paths start at `$$GITHUB_WORKSPACE`. Absolute paths remain unchanged.
 
 ## More Information
 

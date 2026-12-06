@@ -9,6 +9,10 @@ inputs:
     description: "If true (default), the action lists both the old and new paths of a renamed file. If false, it lists only the new path for renames that Git detects."
     required: false
     default: "true"
+  output-file:
+    description: "Optional file path for the JSON array. Relative paths start at the workspace directory."
+    required: false
+    default: ""
 runs:
   using: "composite"
   steps:
@@ -75,6 +79,7 @@ runs:
       env:
         BINARY: ${{ steps.check.outputs.directory }}/compare-changes
         INCLUDE_RENAMED_PATHS: "${{ inputs.include-old-path-on-rename }}"
+        OUTPUT_FILE: "${{ inputs.output-file }}"
       run: |
         "$$GITHUB_ACTION_PATH/scripts/run.sh"
 
@@ -95,6 +100,7 @@ runs:
         GIT_CONFIG_COUNT: "1"
         GIT_CONFIG_KEY_0: http.${{ github.server_url }}/.extraheader
         INCLUDE_RENAMED_PATHS: "${{ inputs.include-old-path-on-rename }}"
+        OUTPUT_FILE: "${{ inputs.output-file }}"
       run: |
         "$$GITHUB_ACTION_PATH/scripts/run-push.sh"
 
