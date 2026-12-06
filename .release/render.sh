@@ -148,6 +148,8 @@ git ls-files -z --cached --others --exclude-standard -- . |
     [[ -f "$path" ]] || continue
     if [[ "$path" != */* && "$path" != *.md ]]; then
       write_output "./$path" "$filename.$ext" true
+    elif [[ "$path" == *.md ]]; then
+      write_output "./$path" "$path" true
     else
       write_output "./$path" "$path"
     fi

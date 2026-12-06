@@ -40,7 +40,7 @@ jobs:
 
       - name: Find changes
         id: changes
-        uses: anttiharju/find-changes-action@v0
+        uses: anttiharju/find-changes-action@v${PKG_MAJOR_VERSION}
 
       - name: Echo changed files
         shell: sh
@@ -121,11 +121,11 @@ jobs:
           persist-credentials: false
       - name: Find changes
         id: changes
-        uses: anttiharju/find-changes-action@v0
+        uses: anttiharju/find-changes-action@v${PKG_MAJOR_VERSION}
       - id: shellcheck
-        uses: anttiharju/compare-changes-action@v0
+        uses: anttiharju/compare-changes-action@v${PKG_MAJOR_VERSION}
         with:
-          workflow: wildcard/shellcheck.yml # storing the stub workflow under wildcard/ prevents it from polluting your repository's $url/actions UI!
+          workflow: wildcard/shellcheck.yml # storing the stub workflow under wildcard/ prevents it from polluting your repository's $$url/actions UI!
           changes: ${{ steps.changes.outputs.array }}
       - if: steps.shellcheck.outputs.changed == 'true'
         name: shellcheck
