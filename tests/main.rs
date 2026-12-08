@@ -508,7 +508,7 @@ fn test_validate_action_paths() {
         fs::write(
             temp.path().join("action.yml"),
             format!(
-                "name: Validate paths\nruns:\n  using: composite\n  steps:\n    - uses: anttiharju/{}-changes-action@v0\n      with:\n        changes: '[]'\n        {}: {}\n",
+                "name: Validate paths\nruns:\n  using: composite\n  steps:\n    - uses: anttiharju/{}-changes-action@test-ref\n      with:\n        changes: '[]'\n        {}: {}\n",
                 action, paths_input, value
             ),
         )
