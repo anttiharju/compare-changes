@@ -11,7 +11,9 @@ This is useful to introduce job and step granularity to your workflows. One can 
 There is additional documentation available on
 
 - [crates.io](https://crates.io/crates/compare-changes) and
-- [GitHub Actions Marketplace](https://github.com/marketplace/actions/compare-changes).
+- https://github.com/anttiharju/find-changes-action
+- https://github.com/anttiharju/filter-changes-action
+- https://github.com/anttiharju/compare-changes-action
 
 ## Installation
 
@@ -37,7 +39,7 @@ brew install anttiharju/tap/compare-changes
 
 ### Nix
 
-Via [anttiharju's nur-packages](https://github.com/anttiharju/nur-packages). Please note that as of writing it is not connected to the upstream NUR.
+Via [anttiharju's nur-packages](https://github.com/anttiharju/nur-packages).
 
 ## License
 
