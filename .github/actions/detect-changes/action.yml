@@ -8,7 +8,7 @@ runs:
   using: "composite"
   steps:
     - id: actionlint
-      uses: anttiharju/compare-changes-action@v0
+      uses: anttiharju/compare-changes-action@v1
       with:
         paths: |
           .github/actionlint.yml
@@ -17,7 +17,7 @@ runs:
           flake.nix
         changes: ${{ inputs.changes }}
     - id: prettier
-      uses: anttiharju/compare-changes-action@v0
+      uses: anttiharju/compare-changes-action@v1
       with:
         paths: |
           **.md
@@ -26,7 +26,7 @@ runs:
           flake.nix
         changes: ${{ inputs.changes }}
     - id: compare-changes-action
-      uses: anttiharju/compare-changes-action@v0
+      uses: anttiharju/compare-changes-action@v1
       with:
         paths: |
           .release/compare-changes-action/**
@@ -36,7 +36,7 @@ runs:
           flake.nix
         changes: ${{ inputs.changes }}
     - id: find-changes-action
-      uses: anttiharju/compare-changes-action@v0
+      uses: anttiharju/compare-changes-action@v1
       with:
         paths: |
           .release/find-changes-action/**
@@ -46,7 +46,7 @@ runs:
           flake.nix
         changes: ${{ inputs.changes }}
     - id: filter-changes-action
-      uses: anttiharju/compare-changes-action@v0
+      uses: anttiharju/compare-changes-action@v1
       with:
         paths: |
           .release/filter-changes-action/**
@@ -56,7 +56,7 @@ runs:
           flake.nix
         changes: ${{ inputs.changes }}
     - id: homebrew-tap
-      uses: anttiharju/compare-changes-action@v0
+      uses: anttiharju/compare-changes-action@v1
       with:
         paths: |
           .release/homebrew-tap/**
@@ -65,7 +65,7 @@ runs:
           flake.nix
         changes: ${{ inputs.changes }}
     - id: github
-      uses: anttiharju/compare-changes-action@v0
+      uses: anttiharju/compare-changes-action@v1
       with:
         paths: |
           .release/build.sh
@@ -73,7 +73,7 @@ runs:
           flake.nix
         changes: ${{ inputs.changes }}
     - id: nix
-      uses: anttiharju/compare-changes-action@v0
+      uses: anttiharju/compare-changes-action@v1
       with:
         paths: |
           .release/nur-packages/**
@@ -82,7 +82,7 @@ runs:
           flake.nix
         changes: ${{ inputs.changes }}
     - id: rs
-      uses: anttiharju/compare-changes-action@v0
+      uses: anttiharju/compare-changes-action@v1
       with:
         paths: |
           **.rs
@@ -92,7 +92,7 @@ runs:
           flake.nix
         changes: ${{ inputs.changes }}
     - id: rust
-      uses: anttiharju/compare-changes-action@v0
+      uses: anttiharju/compare-changes-action@v1
       with:
         paths: |
           .cargo/**
@@ -104,12 +104,12 @@ runs:
           flake.nix
         changes: ${{ inputs.changes }}
     - id: shellcheck
-      uses: anttiharju/compare-changes-action@v0
+      uses: anttiharju/compare-changes-action@v1
       with:
         workflow: wildcard/shellcheck.yml
         changes: ${{ inputs.changes }}
     - id: src
-      uses: anttiharju/compare-changes-action@v0
+      uses: anttiharju/compare-changes-action@v1
       with:
         paths: |
           src/**
@@ -117,7 +117,7 @@ runs:
           flake.nix
         changes: ${{ inputs.changes }}
     - id: zensical
-      uses: anttiharju/compare-changes-action@v0
+      uses: anttiharju/compare-changes-action@v1
       with:
         paths: |
           docs/**
@@ -126,7 +126,7 @@ runs:
           flake.nix
         changes: ${{ inputs.changes }}
     - id: zizmor
-      uses: anttiharju/compare-changes-action@v0
+      uses: anttiharju/compare-changes-action@v1
       with:
         paths: |
           **/action.yml
