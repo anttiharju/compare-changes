@@ -60,6 +60,22 @@ fn run_bin_with_changes(temp: &TempDir, changes: &[&str], debug: bool) -> (Strin
 }
 
 #[test]
+fn test_filter_large_changes_from_stdin() {
+    let mut files: Vec<_> = (0..10000).map(|i| format!("src/file-{i}.rs")).collect();
+    files.push("docs/last.md".to_string());
+    let changes = serde_json::to_string(&files).unwrap();
+    assert!(changes.len() > 128 * 1024);
+
+    cargo_bin_cmd!("compare-changes")
+        .env_remove("GITHUB_OUTPUT")
+        .args(["--filter", "--paths", "docs/**", "--changes", "-"])
+        .write_stdin(changes)
+        .assert()
+        .success()
+        .stdout("array=[\"docs/last.md\"]\n");
+}
+
+#[test]
 fn test_filter_cli_matches_each_file() {
     let files = [
         "src/main.rs",
