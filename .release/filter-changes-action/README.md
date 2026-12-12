@@ -11,6 +11,9 @@ The filter action does not require a repository checkout.
 
 ## Usage
 
+For large pull requests, pass the arrays through files in the same job.
+The `changes-file` input prevents the `Argument list too long` error because only the file path enters the environment.
+
 ```yml
 on: [pull_request]
 jobs:
@@ -25,19 +28,20 @@ jobs:
           persist-credentials: false
 
       - name: Find changes
-        id: changes
         uses: anttiharju/find-changes-action@v${PKG_MAJOR_VERSION}
-
-      - id: filter
-        uses: anttiharju/filter-changes-action@v${PKG_MAJOR_VERSION}
         with:
-          changes: ${{ steps.changes.outputs.array }}
+          output-file: ${{ runner.temp }}/changes.json
+
+      - uses: anttiharju/filter-changes-action@v${PKG_MAJOR_VERSION}
+        with:
+          changes-file: ${{ runner.temp }}/changes.json
+          output-file: ${{ runner.temp }}/filtered.json
           filter: .github/** # we are only interested in CI shell scripts
 
       - id: shellcheck
         uses: anttiharju/compare-changes-action@v${PKG_MAJOR_VERSION}
         with:
-          changes: ${{ steps.filter.outputs.array }}
+          changes-file: ${{ runner.temp }}/filtered.json
           paths: |
             **.sh
             .shellcheckrc
@@ -52,12 +56,16 @@ The ShellCheck command checks tracked shell scripts under `.github/` when the st
 
 ## Inputs
 
-| Input         | Required | Description                                               |
-| ------------- | -------- | --------------------------------------------------------- |
-| `changes`     | Yes      | JSON array of changed file paths.                         |
-| `filter`      | Yes      | One path pattern, applied to each file independently.     |
-| `output-file` | No       | File path for the JSON array. The default value is empty. |
-| `debug`       | No       | Enable diagnostic output. The default value is `false`.   |
+| Input          | Required | Description                                               |
+| -------------- | -------- | --------------------------------------------------------- |
+| `changes`      | No       | JSON array of changed file paths.                         |
+| `changes-file` | No       | File path for the input JSON array.                       |
+| `filter`       | Yes      | One path pattern, applied to each file independently.     |
+| `output-file`  | No       | File path for the JSON array. The default value is empty. |
+| `debug`        | No       | Enable diagnostic output. The default value is `false`.   |
+
+Set exactly one of `changes` or `changes-file`.
+For a relative `changes-file` path, the action starts at `$$GITHUB_WORKSPACE`.
 
 ## Output
 

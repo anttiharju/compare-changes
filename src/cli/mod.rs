@@ -37,7 +37,7 @@ pub struct Args {
     #[arg(short, long, value_name = "PATHS", required_unless_present_any = ["find", "validate", "workflow"])]
     pub paths: Option<String>,
 
-    /// JSON array string, for example '["foo/bar", "baz"]'
+    /// JSON array string, for example '["foo/bar", "baz"]', or - to read the array from standard input
     #[arg(short, long, value_name = "JSON", required_unless_present_any = ["find", "validate"])]
     pub changes: Option<String>,
 

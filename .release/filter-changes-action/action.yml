@@ -9,8 +9,13 @@ inputs:
     description: "One path pattern. The action evaluates each changed file independently against this pattern."
     required: true
   changes:
-    description: "JSON array of changed files (from anttiharju/find-changes-action)"
-    required: true
+    description: "JSON array of changed files. Set exactly one of 'changes' or 'changes-file'."
+    required: false
+    default: ""
+  changes-file:
+    description: "File with the JSON array of changed files. Relative paths start at the workspace directory."
+    required: false
+    default: ""
   output-file:
     description: "Optional file path for the JSON array. Relative paths start at the workspace directory."
     required: false
@@ -71,6 +76,7 @@ runs:
         BINARY: "${{ steps.check.outputs.directory }}/compare-changes"
         FILTER: "${{ inputs.filter }}"
         CHANGES: "${{ inputs.changes }}"
+        CHANGES_FILE: "${{ inputs.changes-file }}"
         OUTPUT_FILE: "${{ inputs.output-file }}"
         DEBUG: "${{ inputs.debug }}"
       run: |

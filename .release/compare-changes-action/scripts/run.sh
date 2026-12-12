@@ -1,6 +1,9 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+# shellcheck source=.release/.actions/bash/scripts/changes.sh
+source "$GITHUB_ACTION_PATH/scripts/changes.sh"
+
 debug_flag=""
 if [[ "$DEBUG" = "true" ]]; then
   debug_flag="--debug"

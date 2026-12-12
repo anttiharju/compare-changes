@@ -6,6 +6,14 @@ Takes a workflow file under `.github/workflows/` and a JSON array generated with
 
 This is useful to introduce job and step granularity to your workflows. One can save a lot of time (and money by reducing runner usage) by executing long-running jobs conditionally.
 
+## Large pull requests
+
+Set exactly one of `changes` or `changes-file`.
+For large arrays, set `changes-file` to the `output-file` path from `find-changes-action` or `filter-changes-action` in the same job.
+
+Relative paths start at `$$GITHUB_WORKSPACE`.
+Only the file path enters the environment, so the array does not count toward the command size limit.
+
 ## Trivial example
 
 ```yml

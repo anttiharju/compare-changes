@@ -74,6 +74,9 @@ The CLI keeps Git rename detection by default. Use `compare-changes --find --no-
 
 ## Output file
 
+For large pull requests, set `output-file` to `${{ runner.temp }}/changes.json`.
+In the same job, use this path as `changes-file` in `filter-changes-action` or `compare-changes-action` instead of `changes`.
+
 The action does not create a file when `output-file` is empty.
 When set, the action writes the JSON array and a trailing newline to the file.
 The action replaces existing content and creates missing parent directories.
