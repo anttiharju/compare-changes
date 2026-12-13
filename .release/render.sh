@@ -64,7 +64,7 @@ calculate_key() {
   local pkg="$1"
   content=$(git log -1 --format=%H -- "$repo_root/.release/$pkg" "$repo_root/.release/render.sh"  "$repo_root/.release/.actions")
   tag=$(git describe --tags --abbrev=0 2>/dev/null || echo "no_tag")
-  echo "$tag-$content"
+  echo "$tag-$content-$CHECKSUM_MODE"
 }
 
 if [[ -f "$cache_key" ]]; then

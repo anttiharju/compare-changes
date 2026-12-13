@@ -7,3 +7,7 @@ paths:
   .github/workflows/build.yml:
     ignore:
       - '^unexpected key "queue" for "concurrency" section\.'
+      - '^unexpected key "cache-mode" for "job" section\.'
+  .github/workflows/pull-request.yml:
+    ignore:
+      - '^unexpected key "cache-mode" for "job" section\.'

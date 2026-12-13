@@ -4,9 +4,10 @@ description: "Run rubocop on the render formula"
 runs:
   using: "composite"
   steps:
-    - name: Render out final formula
+    - name: Render the formula for RuboCop
       shell: sh
       env:
+        CHECKSUM_MODE: bootstrap
         GH_TOKEN: ${{ github.token }}
       run: |
         .release/render.sh homebrew-tap
