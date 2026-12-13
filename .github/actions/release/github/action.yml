@@ -16,34 +16,26 @@ runs:
     - name: Patch Cargo.toml version
       shell: sh
       env:
-        tag: "v${{ inputs.version }}"
+        version: ${{ inputs.version }}
       run: |
-        version="${tag#v}"
         toml set Cargo.toml package.version "$version" > Cargo.toml.tmp && mv Cargo.toml.tmp Cargo.toml
         cargo update --package "${GITHUB_REPOSITORY#*/}"
     - name: Create aarch64-apple-darwin archive
       shell: sh
-      env:
-        VERSION: ${{ inputs.version }}
       run: |
         .release/build.sh aarch64-apple-darwin
     - name: Create aarch64-unknown-linux-musl archive
       shell: sh
-      env:
-        VERSION: ${{ inputs.version }}
       run: |
         .release/build.sh aarch64-unknown-linux-musl
     - name: Create x86_64-unknown-linux-musl archive
       shell: sh
-      env:
-        VERSION: ${{ inputs.version }}
       run: |
         .release/build.sh x86_64-unknown-linux-musl
     - name: Release
       shell: sh
       env:
         GH_TOKEN: ${{ github.token }}
-        version: ${{ inputs.version }}
         title: ${{ inputs.version }}
         tag: "v${{ inputs.version }}"
         repository: ${{ github.event.repository.name }}

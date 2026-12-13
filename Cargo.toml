@@ -8,10 +8,9 @@ name = "compare-changes"
 edition = "2024"
 keywords = ["glob", "github-actions", "path", "pattern-matching", "filter"]
 categories = ["command-line-utilities", "parser-implementations"]
-include = ["src/**", "tests/**"]
+include = ["build.rs", "src/**", "tests/**"]
 
 [dependencies]
-anstyle = { version = "1.0", optional = true }
 chumsky = "0.14"
 clap = { version = "4.6", features = ["cargo", "derive"], optional = true }
 regex = "1.13"
@@ -20,7 +19,9 @@ serde_json = { version = "1.0", optional = true }
 
 [features]
 default = []
-cli = ["anstyle", "clap", "serde_json", "serde-saphyr"]
+cli = ["clap", "serde_json", "serde-saphyr"]
+# Keep the former optional dependency feature for downstream manifests.
+anstyle = []
 clap = ["dep:clap"]
 
 [[bin]]

@@ -55,7 +55,7 @@ fi
 [[ -z "${GITHUB_REPOSITORY:-}" ]] && infer_repository
 
 # Paths
-cache="$pkg/values.cache"
+cache_file="$pkg/values.cache"
 cache_key="$pkg/template.cache"
 repo_root="$(git rev-parse --show-toplevel)"
 
@@ -64,6 +64,9 @@ calculate_key() {
   local pkg="$1"
   content=$(git log -1 --format=%H -- "$repo_root/.release/$pkg" "$repo_root/.release/render.sh"  "$repo_root/.release/.actions")
   tag=$(git describe --tags --abbrev=0 2>/dev/null || echo "no_tag")
+  if [[ "$pkg" == nur-packages ]]; then
+    content="$content-$GITHUB_SHA"
+  fi
   echo "$tag-$content-$CHECKSUM_MODE"
 }
 
@@ -77,11 +80,11 @@ fi
 
 # Render
 calculate_key "$pkg" > "$cache_key"
-if [[ -f "$cache" && -z "${NO_CACHE:-}" && ! "$pkg/values.sh" -nt "$cache" ]]; then
-  cat "$cache"
+if [[ -f "$cache_file" && -z "${NO_CACHE:-}" && ! "$pkg/values.sh" -nt "$cache_file" ]]; then
+  cat "$cache_file"
 else
   # shellcheck source=/dev/null
-  source "$pkg/values.sh" | tee "$cache"
+  source "$pkg/values.sh" | tee "$cache_file"
 fi
 
 cd -P "$pkg"

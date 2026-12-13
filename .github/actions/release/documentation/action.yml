@@ -12,4 +12,3 @@ runs:
         path: site
     - name: Deploy pages
       uses: actions/deploy-pages@v5
-      id: deployment

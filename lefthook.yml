@@ -9,7 +9,7 @@ all:
 pre-push:
   parallel: true
   jobs:
-    - glob: "{.cargo/*,src/*,tests/*,Cargo.lock,Cargo.toml}"
+    - glob: "{.cargo/*,build.rs,src/*,tests/*,Cargo.lock,Cargo.toml}"
       run: cargo test --all-features
     - glob: "*.rs"
       run: cargo clippy -- --deny warnings
@@ -18,7 +18,7 @@ pre-push:
 pre-commit:
   parallel: true
   jobs:
-    - glob: "{.cargo/*,src/*,tests/*,Cargo.lock,Cargo.toml}"
+    - glob: "{.cargo/*,build.rs,src/*,tests/*,Cargo.lock,Cargo.toml}"
       run: cargo build --all-features
 
     - glob: "*.rs"

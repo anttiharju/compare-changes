@@ -7,7 +7,7 @@ use style::get_style;
 
 #[derive(Parser)]
 #[command(
-    version,
+    version = concat!(env!("CARGO_PKG_VERSION"), " built on ", env!("BUILD_TIME")),
     about = "Compare or filter changed files with wildcard paths, or find changed files from GitHub event context with --find.",
     styles = get_style(),
     group(ArgGroup::new("array_output").multiple(true).args(["find", "filter"]))

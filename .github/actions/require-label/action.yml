@@ -26,7 +26,7 @@ runs:
         ERROR_MESSAGE: ${{ inputs.error-message }}
         FAIL_ON_MATCH: ${{ inputs.fail-on-match }}
       run: |
-        MATCH=$(echo "$LABELS" | jq -r "contains([\"$NAME\"])")
+        MATCH=$(printf '%s\n' "$LABELS" | jq --arg name "$NAME" 'any(.[]; . == $name)')
         echo "$NAME=$MATCH"
         echo "match=$MATCH" >> "$GITHUB_OUTPUT"
 

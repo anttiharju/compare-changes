@@ -75,14 +75,14 @@ runs:
       run: |
         echo "type=${{ steps.major.outputs.match == 'true' && 'major' || steps.minor.outputs.match == 'true' && 'minor' || (steps.patch.outputs.match == 'true' || steps.dependencies.outputs.match == 'true') && 'patch' }}" >> "$GITHUB_OUTPUT"
 
-    - name: Parse latest release
+    - if: steps.fail.outputs.skipped != 'true'
+      name: Parse latest release
       id: latest
       shell: sh
       env:
         GH_TOKEN: ${{ github.token }}
       run: |
         version=$(gh release view --json name -q '.name' 2>/dev/null || echo '0.0.0')
-        echo "version=$version" >> "$GITHUB_OUTPUT"
 
         major="$(echo "$version" | cut -d. -f1)"
         minor="$(echo "$version" | cut -d. -f2)"
