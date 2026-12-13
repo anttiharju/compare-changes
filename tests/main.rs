@@ -8,8 +8,8 @@ use std::process::Command;
 use tempfile::{TempDir, tempdir};
 
 #[test]
-fn version_includes_commit_time() {
-    let expected = concat!("compare-changes ", env!("CARGO_PKG_VERSION"), " built on ", env!("BUILD_TIME"), "\n");
+fn version() {
+    let expected = concat!("compare-changes ", env!("CARGO_PKG_VERSION"), "\n");
     for flag in ["-V", "--version"] {
         cargo_bin_cmd!("compare-changes").arg(flag).assert().success().stdout(expected).stderr("");
     }

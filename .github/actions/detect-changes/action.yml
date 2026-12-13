@@ -96,7 +96,6 @@ runs:
       with:
         paths: |
           .cargo/**
-          build.rs
           src/**
           tests/**
           Cargo.lock

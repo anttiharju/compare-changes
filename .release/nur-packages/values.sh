@@ -16,8 +16,6 @@ cache PKG_REV "$GITHUB_SHA"
 sha256="$(nix-prefetch-url --quiet --unpack "https://github.com/$GITHUB_REPOSITORY/archive/$GITHUB_SHA.tar.gz")"
 hash="$(nix hash convert --hash-algo sha256 --to sri "$sha256")"
 cache PKG_HASH "$hash"
-time=$(TZ=UTC git show -s --date=format-local:%Y-%m-%dT%H:%M:%SZ --format=%cd "$GITHUB_SHA")
-cache PKG_TIME "$time"
 gh auth status >&2
 homepage="$(gh api "repos/{owner}/{repo}" --jq .homepage)"
 cache PKG_HOMEPAGE "$homepage"
