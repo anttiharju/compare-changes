@@ -108,14 +108,6 @@ runs:
       with:
         workflow: wildcard/shellcheck.yml
         changes: ${{ inputs.changes }}
-    - id: src
-      uses: anttiharju/compare-changes-action@v1
-      with:
-        paths: |
-          src/**
-          flake.lock
-          flake.nix
-        changes: ${{ inputs.changes }}
     - id: zensical
       uses: anttiharju/compare-changes-action@v1
       with:
@@ -153,12 +145,6 @@ outputs:
   homebrew-tap:
     description: "Whether homebrew-tap has changed"
     value: ${{ steps.homebrew-tap.outputs.changed }}
-  github:
-    description: "Whether GitHub has changed"
-    value: ${{ steps.github.outputs.changed }}
-  nix:
-    description: "Whether Nix has changed"
-    value: ${{ steps.nix.outputs.changed }}
   rs:
     description: "Whether *.rs has changed"
     value: ${{ steps.rs.outputs.changed }}
@@ -168,9 +154,6 @@ outputs:
   shellcheck:
     description: "Whether ShellCheck has changed"
     value: ${{ steps.shellcheck.outputs.changed }}
-  src:
-    description: "Whether src has changed"
-    value: ${{ steps.src.outputs.changed }}
   zensical:
     description: "Whether Zensical has changed"
     value: ${{ steps.zensical.outputs.changed }}

@@ -1,21 +1,20 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-capture() {
-  eval "export $1=\"$2\""
+cache() {
   echo "export $1=\"$2\""
 }
 
-capture PKG_FILENAME action
-capture PKG_EXTENSION yml
-capture PKG_OUTPUT "* ../.actions/bash"
-capture PKG_VERSION "$VERSION"
-capture PKG_MAJOR_VERSION "${PKG_VERSION%%.*}"
+cache PKG_FILENAME action
+cache PKG_EXTENSION yml
+cache PKG_OUTPUT "* ../.actions/bash"
+cache PKG_VERSION "$VERSION"
+cache PKG_MAJOR_VERSION "${VERSION%%.*}"
 
 if [[ "$CHECKSUM_MODE" = bootstrap ]]; then
-  capture PKG_MACOS_ARM_SHA TBD
-  capture PKG_LINUX_ARM_SHA TBD
-  capture PKG_LINUX_X64_SHA TBD
+  cache PKG_MACOS_ARM_SHA TBD
+  cache PKG_LINUX_ARM_SHA TBD
+  cache PKG_LINUX_X64_SHA TBD
   exit 0
 fi
 
@@ -26,9 +25,9 @@ if [[ "$CHECKSUM_MODE" = local ]]; then
   macos_arm_sha="$(sha256sum "$repo_root/target/aarch64-apple-darwin/release/$repo" | cut -d ' ' -f1)"
   linux_arm_sha="$(sha256sum "$repo_root/target/aarch64-unknown-linux-musl/release/$repo" | cut -d ' ' -f1)"
   linux_x64_sha="$(sha256sum "$repo_root/target/x86_64-unknown-linux-musl/release/$repo" | cut -d ' ' -f1)"
-  capture PKG_MACOS_ARM_SHA "$macos_arm_sha"
-  capture PKG_LINUX_ARM_SHA "$linux_arm_sha"
-  capture PKG_LINUX_X64_SHA "$linux_x64_sha"
+  cache PKG_MACOS_ARM_SHA "$macos_arm_sha"
+  cache PKG_LINUX_ARM_SHA "$linux_arm_sha"
+  cache PKG_LINUX_X64_SHA "$linux_x64_sha"
   exit 0
 fi
 
@@ -42,6 +41,6 @@ bin_checksum() {
 macos_arm_sha="$(bin_checksum aarch64-apple-darwin)"
 linux_arm_sha="$(bin_checksum aarch64-unknown-linux-musl)"
 linux_x64_sha="$(bin_checksum x86_64-unknown-linux-musl)"
-capture PKG_MACOS_ARM_SHA "$macos_arm_sha"
-capture PKG_LINUX_ARM_SHA "$linux_arm_sha"
-capture PKG_LINUX_X64_SHA "$linux_x64_sha"
+cache PKG_MACOS_ARM_SHA "$macos_arm_sha"
+cache PKG_LINUX_ARM_SHA "$linux_arm_sha"
+cache PKG_LINUX_X64_SHA "$linux_x64_sha"

@@ -1,4 +1,4 @@
-use anstyle::{AnsiColor, Color, Style};
+use clap::builder::styling::{AnsiColor, Color, Style};
 use compare_changes::path_matches;
 use std::collections::BTreeMap;
 use std::fs;

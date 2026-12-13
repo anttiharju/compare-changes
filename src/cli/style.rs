@@ -1,5 +1,4 @@
-use anstyle::{AnsiColor, Color, Style};
-use clap::builder::Styles;
+use clap::builder::styling::{AnsiColor, Color, Style, Styles};
 
 pub fn get_style() -> Styles {
     Styles::styled()

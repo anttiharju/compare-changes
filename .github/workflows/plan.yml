@@ -6,9 +6,6 @@ on:
       version:
         description: "Version for the next release. Empty if no release is needed."
         value: ${{ jobs.validate.outputs.version || '' }}
-      documentation:
-        description: "Whether to update the documentation website"
-        value: ${{ jobs.validate.outputs.documentation_changed == 'true' }}
       container:
         description: "Image in which all CI jobs should be ran"
         value: ${{ jobs.container.outputs.image }}
@@ -61,7 +58,6 @@ jobs:
         run: |
           nix_hash="$(basename "$(readlink ./result)" | cut -d '-' -f1)"
           echo "nix_hash=$nix_hash"
-          echo "nix_hash=$nix_hash" >> "$GITHUB_OUTPUT"
 
           image_id="ghcr.io/$owner/$repository-ci"
           image_id="$(echo "$image_id" | tr '[:upper:]' '[:lower:]')"
@@ -303,4 +299,3 @@ jobs:
           zizmor .
     outputs:
       version: ${{ steps.semantic.outputs.version }}
-      documentation_changed: ${{ steps.changed.outputs.zensical }}
