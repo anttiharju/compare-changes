@@ -17,22 +17,10 @@ fn watch_git_path(path: &str) -> String {
     path
 }
 
-fn main() {
-    if !cfg!(feature = "cli") {
-        return;
-    }
-
-    if let Some(timestamp) = option_env!("NIX_BUILD_TIME") {
-        println!("cargo::rustc-env=BUILD_TIME={timestamp}");
-        return;
-    }
-
-    // The published crate contains the source timestamp but no Git metadata.
+fn commit_time() -> String {
     if !std::path::Path::new(".git").exists() {
         println!("cargo::rerun-if-changed=COMMIT_TIME");
-        let timestamp = fs::read_to_string("COMMIT_TIME").expect("Cannot read the source commit time from the crate");
-        println!("cargo::rustc-env=BUILD_TIME={}", timestamp.trim_end());
-        return;
+        return fs::read_to_string("COMMIT_TIME").expect("Source archives must include COMMIT_TIME");
     }
 
     // A commit on the current branch changes its ref, not HEAD.
@@ -40,6 +28,16 @@ fn main() {
     if let Some(branch) = head.trim_end().strip_prefix("ref: ") {
         watch_git_path(branch);
     }
-    let timestamp = git(&["show", "-s", "--date=format-local:%Y-%m-%dT%H:%M:%SZ", "--format=%cd", "HEAD"]);
+    git(&["show", "-s", "--date=format-local:%Y-%m-%dT%H:%M:%SZ", "--format=%cd", "HEAD"])
+}
+
+fn main() {
+    if !cfg!(feature = "cli") {
+        return;
+    }
+
+    let timestamp = commit_time();
+    let timestamp = timestamp.trim_end();
+    assert!(!timestamp.is_empty() && !timestamp.contains('\n'), "Expected one source commit timestamp");
     println!("cargo::rustc-env=BUILD_TIME={timestamp}");
 }
