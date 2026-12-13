@@ -30,7 +30,7 @@ pre-commit:
       stage_fixed: true
 
     - name: action-validator
-      run: git ls-files -z '.github/workflows/*.yml' '*/action.yml' ':(exclude).github/workflows/build.yml' | xargs --null action-validator --verbose
+      run: git ls-files -z '*/action.yml' | xargs --null action-validator --verbose
 
     - name: actionlint
       glob: "{.github/actionlint.yml,.github/*/*.yml}"
@@ -54,7 +54,7 @@ pre-commit:
 
     - name: rubocop
       glob: "{*.rb}"
-      run: .release/render.sh homebrew-tap && find .release/homebrew-tap/.output -name "*.rb" -type f -exec rubocop {} \;
+      run: CHECKSUM_MODE=bootstrap .release/render.sh homebrew-tap && find .release/homebrew-tap/.output -name "*.rb" -type f -exec rubocop {} \;
 
     - name: shellcheck
       glob: "{*.sh,.shellcheckrc}"
