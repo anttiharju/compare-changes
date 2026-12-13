@@ -33,7 +33,7 @@ runs:
       env:
         VERSION: "$PKG_VERSION"
       run: |
-        "$$GITHUB_ACTION_PATH/scripts/cache.sh"
+        "$$GITHUB_ACTION_PATH/steps/cache.sh"
     - name: Generate target triple
       id: target
       shell: sh
@@ -41,7 +41,7 @@ runs:
         OS: ${{ runner.os }}
         ARCH: ${{ runner.arch }}
       run: |
-        "$$GITHUB_ACTION_PATH/scripts/target.sh"
+        "$$GITHUB_ACTION_PATH/steps/target.sh"
     - if: steps.check.outputs.installed != 'true'
       name: Cache
       id: cache
@@ -58,7 +58,7 @@ runs:
         VERSION: "$PKG_VERSION"
         TARGET: ${{ steps.target.outputs.triple }}
       run: |
-        "$$GITHUB_ACTION_PATH/scripts/install.sh"
+        "$$GITHUB_ACTION_PATH/steps/install.sh"
     - name: Verify checksum
       shell: sh
       env:
@@ -68,7 +68,7 @@ runs:
         LINUX_ARM_SHA: "$PKG_LINUX_ARM_SHA"
         LINUX_X64_SHA: "$PKG_LINUX_X64_SHA"
       run: |
-        "$$GITHUB_ACTION_PATH/scripts/verify.sh"
+        "$$GITHUB_ACTION_PATH/steps/verify.sh"
     - name: Filter changes
       id: run
       shell: bash
@@ -80,7 +80,7 @@ runs:
         OUTPUT_FILE: "${{ inputs.output-file }}"
         DEBUG: "${{ inputs.debug }}"
       run: |
-        "$$GITHUB_ACTION_PATH/scripts/run.sh"
+        "$$GITHUB_ACTION_PATH/steps/run.sh"
 outputs:
   array:
     description: "JSON array of changed files that match the path pattern."
