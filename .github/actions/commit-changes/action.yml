@@ -1,5 +1,5 @@
 name: Commit changes
-description: "Commits all changes"
+description: "Commit all changes and retry the push if the remote branch advances"
 inputs:
   author:
     description: "Author username"
@@ -35,5 +35,21 @@ runs:
           git config push.autoSetupRemote true
           git add --all
           git commit -m "$message"
+          for attempt in {1..4}; do
+            if result=$(LC_ALL=C git push --porcelain); then
+              echo "$result"
+              exit 0
+            fi
+            echo "$result" >&2
+            case "$result" in
+              *"[rejected] (fetch first)"*|*"[rejected] (non-fast-forward)"*)
+                delay=$((RANDOM % 10 + 1))
+                echo "The remote branch advanced. Retry $attempt of 4 in ${delay}s."
+                sleep "$delay"
+                git pull --rebase
+                ;;
+              *) exit 1 ;;
+            esac
+          done
           git push
         fi
