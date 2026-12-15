@@ -2,7 +2,7 @@
 set -euo pipefail
 
 args=(--find)
-if [[ "$OLD_PATH" == "true" ]]; then
+if [[ "$INCLUDE_RENAMED_PATHS" == "true" ]]; then
   args+=(--no-renames)
 fi
 

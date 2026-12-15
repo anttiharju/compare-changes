@@ -60,13 +60,19 @@ For a different job, transfer the file as an artifact.
 
 ## Renamed files
 
-The `old-path` input controls whether the file includes the old path of a renamed file. It defaults to `true`.
+The `include-old-path-on-rename` input controls whether the output includes the old path of a renamed file. It defaults to `true`.
 
 For example, if a commit moves `scripts/build.sh` to `tools/build.sh`, the array contains both paths. A pattern such as `scripts/**` matches the change.
 
-Set `old-path` to `false` to use Git rename detection. The array then contains only the new path.
+Set `include-old-path-on-rename` to `false` to use Git rename detection. The array then contains only the new path.
 
 The CLI keeps Git rename detection by default. Use `compare-changes --find --no-renames` to list both paths.
+
+## Inputs
+
+| Input                        | Required | Default | Description                                     |
+| ---------------------------- | -------- | ------- | ----------------------------------------------- |
+| `include-old-path-on-rename` | No       | `true`  | Include the old path when Git detects a rename. |
 
 ## Validation example
 
