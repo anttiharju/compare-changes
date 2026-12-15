@@ -8,8 +8,8 @@ case "$triple" in
   macOS-ARM64) triple=aarch64-apple-darwin ;;
   *) echo "Unsupported os-arch target: $triple" >&2; exit 1 ;;
 esac
-echo "triple=$triple"
-echo "triple=$triple" >> "$GITHUB_OUTPUT"
+echo "target-triple=$triple"
+echo "target-triple=$triple" >> "$GITHUB_OUTPUT"
 
 directory="$RUNNER_TEMP/anttiharju/compare-changes/${VERSION#v}"
 mkdir -p "$directory"

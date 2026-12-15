@@ -39,14 +39,14 @@ runs:
       env:
         GH_TOKEN: ${{ github.token }}
         VERSION: "$PKG_VERSION"
-        TARGET: ${{ steps.generate.outputs.triple }}
+        TARGET: ${{ steps.generate.outputs.target-triple }}
       run: |
         "$$GITHUB_ACTION_PATH/steps/install.sh"
     - name: Verify checksum
       shell: sh
       env:
         BINARY: "${{ steps.generate.outputs.directory }}/compare-changes"
-        TARGET: ${{ steps.generate.outputs.triple }}
+        TARGET: ${{ steps.generate.outputs.target-triple }}
         MACOS_ARM_SHA: "$PKG_MACOS_ARM_SHA"
         LINUX_ARM_SHA: "$PKG_LINUX_ARM_SHA"
         LINUX_X64_SHA: "$PKG_LINUX_X64_SHA"
