@@ -3,9 +3,10 @@ use compare_changes::path_matches;
 use std::collections::BTreeMap;
 use std::fs;
 use std::io::IsTerminal;
+use std::path::Path;
 use std::process::Command;
 
-pub fn run(debug: bool) -> Result<(), String> {
+pub fn run(debug: bool, mut selected: Option<(&Path, &str, &[String])>) -> Result<(), String> {
     let files = git_ls_files()?;
     if debug {
         println!("git ls-files returned {} files", files.len());
@@ -48,7 +49,8 @@ pub fn run(debug: bool) -> Result<(), String> {
         }
     }
 
-    // 1. Validate `on.push.paths` in every YAML workflow under .github/workflows/
+    // 1. Validate `on.push.paths` and the workflow key selected for this comparison.
+    let mut selected_file_counted = false;
     for file in &files {
         if !is_workflow_yaml(file) {
             continue;
@@ -60,12 +62,32 @@ pub fn run(debug: bool) -> Result<(), String> {
         if paths.is_empty() {
             continue;
         }
+        // Keep line numbers when the repository scan already covers the selected list.
+        if let Some((workflow, key, patterns)) = selected
+            && workflow == Path::new(file)
+        {
+            selected_file_counted = true;
+            if key == "on.push.paths" && paths.iter().map(|(pattern, _)| pattern).eq(patterns) {
+                selected = None;
+            }
+        }
         print_header(&mut header_printed);
         println!("{} {} in {}", check, paths.len(), styled(file, gray(), stdout_tty),);
         checked_files += 1;
         checked_patterns += paths.len();
         for (path, line) in paths {
             failures += report_if_no_match(file, line, &path, &file_refs, stderr_tty)?;
+        }
+    }
+
+    if let Some((workflow, key, patterns)) = selected {
+        let file = workflow.to_string_lossy();
+        print_header(&mut header_printed);
+        println!("{} {} in {}:{}", check, patterns.len(), file, key);
+        checked_files += usize::from(!selected_file_counted);
+        checked_patterns += patterns.len();
+        for pattern in patterns {
+            failures += report_if_no_match(&file, key, pattern, &file_refs, stderr_tty)?;
         }
     }
 
@@ -182,15 +204,15 @@ fn plural(n: usize) -> &'static str {
     if n == 1 { "" } else { "s" }
 }
 
-fn report_if_no_match(file: &str, line: usize, path: &str, files: &[&str], stderr_tty: bool) -> Result<usize, String> {
+fn report_if_no_match(file: &str, location: impl std::fmt::Display, path: &str, files: &[&str], stderr_tty: bool) -> Result<usize, String> {
     match path_matches(path, files) {
         Ok(Some(_)) => Ok(0),
         Ok(None) => {
             let cross = styled("✗", red(), stderr_tty);
-            eprintln!("{} {}:{}: no match for {}", cross, file, line, path);
+            eprintln!("{} {}:{}: no match for {}", cross, file, location, path);
             Ok(1)
         }
-        Err(e) => Err(format!("{}:{}: failed to compile pattern '{}': {}", file, line, path, e)),
+        Err(e) => Err(format!("{}:{}: failed to compile pattern '{}': {}", file, location, path, e)),
     }
 }
 

@@ -19,20 +19,10 @@ fn main() {
         return;
     }
 
-    if args.validate || (args.validate_before_compare && !args.filter) {
-        if let Err(err) = validate::run(args.debug) {
-            eprintln!("{}", err);
-            std::process::exit(exitcode::validate_error());
-        }
-        if args.validate {
-            return;
-        }
-    }
-
     let workflow = args.workflow.as_ref();
     let inline_paths = args.paths.as_deref();
 
-    let paths_result = if args.filter {
+    let paths_result = if args.filter || args.validate {
         Ok(Vec::new())
     } else if let Some(inline) = inline_paths {
         parse::parse_inline_paths(inline).map(|paths| {
@@ -64,6 +54,17 @@ fn main() {
             std::process::exit(exitcode::path_error());
         }
     };
+
+    if args.validate || (args.validate_before_compare && !args.filter) {
+        let selected = workflow.map(|file| (file.as_path(), args.workflow_key.as_str(), paths.as_slice()));
+        if let Err(err) = validate::run(args.debug, selected) {
+            eprintln!("{}", err);
+            std::process::exit(exitcode::validate_error());
+        }
+        if args.validate {
+            return;
+        }
+    }
 
     let changes = args.changes.as_deref().expect("--changes is required for comparison and filtering");
     let files = match parse::get_files(changes) {

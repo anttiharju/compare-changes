@@ -21,7 +21,7 @@ inputs:
     description: "Path to a file with a JSON array of changed paths."
     required: true
   validate:
-    description: "Validate repository path patterns before the comparison (true/false)."
+    description: "Validate repository patterns and the patterns from the selected workflow key before comparison."
     required: false
     default: "false"
 runs:

@@ -661,6 +661,39 @@ fn test_validate_before_compare() {
 
 #[cfg(unix)]
 #[test]
+fn test_validate_selected_workflow_key_before_compare() {
+    let temp = tempdir().unwrap();
+    run_git(&temp, &["init", "--quiet"]);
+    let workflows = temp.path().join(".github/workflows");
+    fs::create_dir_all(&workflows).unwrap();
+    fs::write(workflows.join("pr.yml"), "on:\n  pull_request:\n    paths: ['missing/**']\n").unwrap();
+    let input = write_changes(&temp, &["docs/guide.md"]);
+    let output = temp.path().join("github-output");
+    fs::write(&output, "").unwrap();
+    let run = || {
+        cargo_bin_cmd!("compare-changes")
+            .current_dir(temp.path())
+            .env("GITHUB_OUTPUT", &output)
+            .env("COMPARE_CHANGES_FILE", &input)
+            .env("COMPARE_CHANGES_WORKFLOW", "pr.yml")
+            .env("COMPARE_CHANGES_WORKFLOW_KEY", "on.pull_request.paths")
+            .env("COMPARE_CHANGES_VALIDATE", "true")
+            .assert()
+    };
+
+    let failure = run().code(5);
+    let stderr = String::from_utf8_lossy(&failure.get_output().stderr);
+    assert!(stderr.contains("on.pull_request.paths") && stderr.contains("missing/**"), "{stderr}");
+    assert_eq!(fs::read_to_string(&output).unwrap(), "");
+
+    fs::create_dir(temp.path().join("missing")).unwrap();
+    fs::write(temp.path().join("missing/file"), "").unwrap();
+    run().success();
+    assert_eq!(fs::read_to_string(output).unwrap(), "changed=false\n");
+}
+
+#[cfg(unix)]
+#[test]
 fn test_validate_action_paths() {
     let temp = tempdir().unwrap();
     run_git(&temp, &["init", "--quiet"]);
