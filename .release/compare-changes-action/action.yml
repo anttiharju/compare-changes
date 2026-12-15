@@ -40,7 +40,7 @@ runs:
         path: ${{ steps.key.outputs.directory }}/compare-changes
         key: ${{ steps.key.outputs.cache }}
     - if: steps.key.outputs.installed != 'true' && steps.cache.outputs.cache-hit != 'true'
-      name: Download executable
+      name: Install executable
       working-directory: ${{ steps.key.outputs.directory }}
       shell: sh
       env:
