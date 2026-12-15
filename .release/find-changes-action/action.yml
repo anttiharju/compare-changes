@@ -16,6 +16,16 @@ inputs:
 runs:
   using: "composite"
   steps:
+    - name: Validate event
+      shell: sh
+      run: |
+        case "$$GITHUB_EVENT_NAME" in
+          pull_request|merge_group|push) ;;
+          *)
+            echo "::error::Find changes supports only pull_request, merge_group and push events."
+            exit 1
+            ;;
+        esac
     - name: Prepare cache
       id: check
       shell: sh
@@ -59,26 +69,19 @@ runs:
       run: |
         "$$GITHUB_ACTION_PATH/steps/verify.sh"
     - name: Prepare checkout
+      id: prepare
       shell: sh
       run: |
         mkdir .tmp-anttiharju-compare-changes # no -p on purpose: why would you have directory with this name in your repository?
         printf '*\n' > .tmp-anttiharju-compare-changes/.gitignore
 
-    - if: github.event_name == 'pull_request' || github.event_name == 'merge_group'
-      name: Checkout (pull_request / merge_group)
+    - name: Checkout
       uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       with:
         path: .tmp-anttiharju-compare-changes/${{ github.repository }}
-        fetch-depth: 2
+        fetch-depth: ${{ github.event_name == 'push' && 1 || 2 }}
         persist-credentials: false
-    - if: github.event_name == 'push'
-      name: Checkout (push)
-      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      with:
-        path: .tmp-anttiharju-compare-changes/${{ github.repository }}
-        persist-credentials: false
-    - if: github.event_name == 'pull_request' || github.event_name == 'merge_group' || github.event_name == 'push'
-      name: Find changes
+    - name: Find changes
       id: find
       working-directory: .tmp-anttiharju-compare-changes/${{ github.repository }}
       shell: sh
@@ -90,7 +93,7 @@ runs:
       run: |
         "$$GITHUB_ACTION_PATH/steps/auth-and-run.sh"
 
-    - if: always()
+    - if: always() && steps.prepare.outcome == 'success'
       name: Remove checkout
       shell: sh
       run: |
