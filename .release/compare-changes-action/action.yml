@@ -23,11 +23,17 @@ inputs:
 runs:
   using: "composite"
   steps:
+    - name: Generate target triple
+      id: target
+      shell: sh
+      run: |
+        "$$GITHUB_ACTION_PATH/steps/target.sh"
     - name: Prepare cache
       id: check
       shell: sh
       env:
         VERSION: "$PKG_VERSION"
+        TARGET: ${{ steps.target.outputs.triple }}
       run: |
         "$$GITHUB_ACTION_PATH/steps/cache.sh"
     - if: steps.check.outputs.installed != 'true'
@@ -36,7 +42,7 @@ runs:
       uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
       with:
         path: ${{ steps.check.outputs.directory }}/compare-changes
-        key: compare-changes_${PKG_VERSION}_${{ steps.check.outputs.triple }}
+        key: ${{ steps.check.outputs.key }}
     - if: steps.check.outputs.installed != 'true' && steps.cache.outputs.cache-hit != 'true'
       name: Download executable
       working-directory: ${{ steps.check.outputs.directory }}
@@ -44,14 +50,14 @@ runs:
       env:
         GH_TOKEN: ${{ github.token }}
         VERSION: "$PKG_VERSION"
-        TARGET: ${{ steps.check.outputs.triple }}
+        TARGET: ${{ steps.target.outputs.triple }}
       run: |
         "$$GITHUB_ACTION_PATH/steps/install.sh"
     - name: Verify checksum
       shell: sh
       env:
         BINARY: "${{ steps.check.outputs.directory }}/compare-changes"
-        TARGET: ${{ steps.check.outputs.triple }}
+        TARGET: ${{ steps.target.outputs.triple }}
         MACOS_ARM_SHA: "$PKG_MACOS_ARM_SHA"
         LINUX_ARM_SHA: "$PKG_LINUX_ARM_SHA"
         LINUX_X64_SHA: "$PKG_LINUX_X64_SHA"
