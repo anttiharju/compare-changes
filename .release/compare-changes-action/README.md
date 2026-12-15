@@ -2,14 +2,16 @@
 
 [![Build](https://github.com/anttiharju/compare-changes/actions/workflows/build.yml/badge.svg)](https://github.com/anttiharju/compare-changes/actions/workflows/build.yml)
 
-Takes a workflow file under `.github/workflows/` and a JSON array generated with [find-changes-action](https://github.com/anttiharju/find-changes-action) as inputs, to output true/false based on whether any of the `on.push.paths` of the workflow match a file in the JSON array.
+The action reads a JSON array of changed paths from a file.
+If a path matches a pattern, the `changed` output is `true`. Otherwise, it is `false`.
 
 This is useful to introduce job and step granularity to your workflows. One can save a lot of time (and money by reducing runner usage) by executing long-running jobs conditionally.
 
-## Large pull requests
+## Inputs
 
-Set exactly one of `changes` or `changes-file`.
-For large arrays, set `changes-file` to the `output-file` path from `find-changes-action` or `filter-changes-action` in the same job.
+Set `file` to the `file` output from [find-changes-action](https://github.com/anttiharju/find-changes-action) or [filter-changes-action](https://github.com/anttiharju/filter-changes-action) in the same job.
+Set `workflow` to a file under `.github/workflows/` to use its `on.push.paths` patterns.
+For inline patterns, set `paths` instead of `workflow`.
 
 Relative paths start at `$$GITHUB_WORKSPACE`.
 Only the file path enters the environment, so the array does not count toward the command size limit.
@@ -36,14 +38,7 @@ jobs:
         uses: anttiharju/compare-changes-action@v${PKG_MAJOR_VERSION}
         with:
           workflow: wildcard/shellcheck.yml # see .github/workflows/wildcard/shellcheck.yml below
-          changes: ${{ steps.changes.outputs.array }}
-      - id: shellcheck
-        uses: anttiharju/compare-changes-action@v${PKG_MAJOR_VERSION}
-        with:
-          paths: |
-            **.sh
-            .shellcheckrc
-          changes: ${{ inputs.changes }}
+          file: ${{ steps.changes.outputs.file }}
       - if: steps.shellcheck.outputs.changed == 'true'
         name: shellcheck
         run: |

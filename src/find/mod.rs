@@ -90,28 +90,6 @@ fn is_empty_payload(value: &Value) -> bool {
     }
 }
 
-fn write_output(array: &str) -> Result<(), String> {
-    let Ok(github_output) = env::var("GITHUB_OUTPUT") else {
-        return Ok(());
-    };
-
-    if github_output.is_empty() {
-        return Ok(());
-    }
-
-    let output_line = format!("array={}\n", array);
-    use std::io::Write;
-    let mut handle = fs::OpenOptions::new()
-        .create(true)
-        .append(true)
-        .open(github_output)
-        .map_err(|e| format!("Failed to write GITHUB_OUTPUT: {}", e))?;
-
-    handle
-        .write_all(output_line.as_bytes())
-        .map_err(|e| format!("Failed to write GITHUB_OUTPUT: {}", e))
-}
-
 fn print_changes(files: &[String]) {
     let plural = if files.len() == 1 { "" } else { "s" };
     if files.is_empty() {
@@ -130,13 +108,12 @@ pub fn run(debug: bool, no_renames: bool, output_file: Option<&Path>) -> Result<
     let event_data = get_event_data(debug)?;
     let diff_base = fetch_diff_base(&event_name, &event_data)?;
     let files = run_git_diff(diff_base.as_deref(), no_renames)?;
-    let array = serde_json::to_string(&files).map_err(|e| format!("Failed to serialize changed files: {}", e))?;
-
     if let Some(path) = output_file {
+        let array = serde_json::to_string(&files).map_err(|e| format!("Failed to serialize changed files: {}", e))?;
         crate::output_file::write(path, &array)?;
+    } else {
+        print_changes(&files);
     }
-    write_output(&array)?;
-    print_changes(&files);
 
     Ok(())
 }

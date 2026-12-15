@@ -17,8 +17,7 @@ They also have a tendency to couple the change detection logic with the custom n
 
 1. The pesky corner cases of having an accurate list of changes across the different scenarios have been worked out.
 2. It runs in seconds, even on big repositories! (because it doesn't clone all of the git history)
-3. It outputs simple JSON, so you're left free to script together the logic **you** need for your use case.
-   - You also only ever need to run `find-changes-action` once per (a chain of) workflow(s), and pass around the already-found changes output as a GitHub Actions input.
+3. It writes the changed paths to a JSON file. Other steps in the same job can reuse that file.
 4. It has a built-in validation mode (see [validation example](#validation-example) below)
    - It supports _re-use_ of conditional workflow patterns across compare-changes-action calls and native GitHub Actions by being able to ingest workflows that set `on.push.paths`!
      - Run either `compare-changes --validate` as part of your CI to ensure your patterns stay up-to-date over time and run https://github.com/mpalmer/action-validator (which uses compare-changes the Rust library!) to validate your workflow stubs (see [workflow stub example](#workflow-stub-example) below).
@@ -44,43 +43,30 @@ jobs:
 
       - name: Echo changed files
         shell: sh
+        env:
+          FILE: ${{ steps.changes.outputs.file }}
         run: |
-          echo ${{ steps.changes.outputs.array }}
+          cat "$$FILE"
         # ["foo/bar", "baz"]
 ```
 
-In case you are looking for pre-made change comparison action, check out the this action's sibling, [`compare-changes-action`](https://github.com/anttiharju/find-changes-action).
+## Output
 
-## Filtering the array
+The `file` output contains the absolute path to a temporary file in `runner.temp`.
+The file contains a JSON array of changed paths or `[]` for no changes.
 
-[filter-changes-action](https://github.com/anttiharju/filter-changes-action) filters this action's `array` output. Its `filter` input accepts one path pattern, and its `changes` input accepts the original array. Its `array` output contains only matching files.
+In the same job, pass `file` to [filter-changes-action](https://github.com/anttiharju/filter-changes-action) or [compare-changes-action](https://github.com/anttiharju/compare-changes-action).
+For a different job, transfer the file as an artifact.
 
 ## Renamed files
 
-The `include-old-path-on-rename` input controls whether the output includes the old path of a renamed file. It defaults to `true`.
+The `old-path` input controls whether the file includes the old path of a renamed file. It defaults to `true`.
 
 For example, if a commit moves `scripts/build.sh` to `tools/build.sh`, the array contains both paths. A pattern such as `scripts/**` matches the change.
 
-Set `include-old-path-on-rename` to `false` to use Git rename detection. The array then contains only the new path.
+Set `old-path` to `false` to use Git rename detection. The array then contains only the new path.
 
 The CLI keeps Git rename detection by default. Use `compare-changes --find --no-renames` to list both paths.
-
-## Inputs
-
-| Input                        | Required | Default | Description                                                                        |
-| ---------------------------- | -------- | ------- | ---------------------------------------------------------------------------------- |
-| `include-old-path-on-rename` | No       | `true`  | Include the old path when Git detects a rename.                                    |
-| `output-file`                | No       | `""`    | File path for the JSON array. The action creates no file when this input is empty. |
-
-## Output file
-
-For large pull requests, set `output-file` to `${{ runner.temp }}/changes.json`.
-In the same job, use this path as `changes-file` in `filter-changes-action` or `compare-changes-action` instead of `changes`.
-
-The action does not create a file when `output-file` is empty.
-When set, the action writes the JSON array and a trailing newline to the file.
-The action replaces existing content and creates missing parent directories.
-Relative paths start at `$$GITHUB_WORKSPACE`. Absolute paths remain unchanged.
 
 ## Validation example
 
@@ -153,7 +139,7 @@ jobs:
         uses: anttiharju/compare-changes-action@v${PKG_MAJOR_VERSION}
         with:
           workflow: wildcard/shellcheck.yml # storing the stub workflow under wildcard/ prevents it from polluting your repository's $$url/actions UI!
-          changes: ${{ steps.changes.outputs.array }}
+          file: ${{ steps.changes.outputs.file }}
       - if: steps.shellcheck.outputs.changed == 'true'
         name: shellcheck
         run: git ls-files -z '*.sh' | xargs --null shellcheck --color=always

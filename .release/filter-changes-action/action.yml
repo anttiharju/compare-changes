@@ -8,18 +8,9 @@ inputs:
   filter:
     description: "One path pattern. The action evaluates each changed file independently against this pattern."
     required: true
-  changes:
-    description: "JSON array of changed files. Set exactly one of 'changes' or 'changes-file'."
-    required: false
-    default: ""
-  changes-file:
-    description: "File with the JSON array of changed files. Relative paths start at the workspace directory."
-    required: false
-    default: ""
-  output-file:
-    description: "Optional file path for the JSON array. Relative paths start at the workspace directory."
-    required: false
-    default: ""
+  file:
+    description: "Path to a file with a JSON array of changed paths."
+    required: true
   debug:
     description: "Enable compare-changes --debug output (true/false)"
     required: false
@@ -75,13 +66,11 @@ runs:
       env:
         BINARY: "${{ steps.check.outputs.directory }}/compare-changes"
         FILTER: "${{ inputs.filter }}"
-        CHANGES: "${{ inputs.changes }}"
-        CHANGES_FILE: "${{ inputs.changes-file }}"
-        OUTPUT_FILE: "${{ inputs.output-file }}"
+        FILE: "${{ inputs.file }}"
         DEBUG: "${{ inputs.debug }}"
       run: |
         "$$GITHUB_ACTION_PATH/steps/run.sh"
 outputs:
-  array:
-    description: "JSON array of changed files that match the path pattern."
-    value: ${{ steps.run.outputs.array }}
+  file:
+    description: "Path to a new JSON file with the paths that match the pattern."
+    value: ${{ steps.run.outputs.file }}

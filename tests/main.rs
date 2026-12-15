@@ -60,19 +60,35 @@ fn run_bin_with_changes(temp: &TempDir, changes: &[&str], debug: bool) -> (Strin
 }
 
 #[test]
-fn test_filter_large_changes_from_stdin() {
+fn test_filter_and_compare_large_changes_via_file() {
+    let temp = tempdir().unwrap();
+    let file = temp.path().join("filtered.json");
+    let github_output = temp.path().join("github-output.txt");
     let mut files: Vec<_> = (0..10000).map(|i| format!("src/file-{i}.rs")).collect();
+    let expected = serde_json::to_string(&files).unwrap();
+    assert!(expected.len() > 128 * 1024);
     files.push("docs/last.md".to_string());
-    let changes = serde_json::to_string(&files).unwrap();
-    assert!(changes.len() > 128 * 1024);
 
     cargo_bin_cmd!("compare-changes")
-        .env_remove("GITHUB_OUTPUT")
-        .args(["--filter", "--paths", "docs/**", "--changes", "-"])
-        .write_stdin(changes)
+        .env("GITHUB_OUTPUT", &github_output)
+        .args(["--filter", "--paths", "src/**", "--changes", "-", "--output-file"])
+        .arg(&file)
+        .write_stdin(serde_json::to_string(&files).unwrap())
         .assert()
         .success()
-        .stdout("array=[\"docs/last.md\"]\n");
+        .stdout("");
+    assert!(!github_output.exists());
+    assert_eq!(fs::read_to_string(&file).unwrap(), format!("{expected}\n"));
+
+    fs::write(&github_output, "").unwrap();
+    cargo_bin_cmd!("compare-changes")
+        .env("GITHUB_OUTPUT", &github_output)
+        .args(["--paths", "src/file-9999.rs", "--changes", "-"])
+        .pipe_stdin(file)
+        .unwrap()
+        .assert()
+        .success();
+    assert_eq!(fs::read_to_string(github_output).unwrap(), "changed=true\n");
 }
 
 #[test]
@@ -149,7 +165,7 @@ fn test_filter_cli_output() {
 
         let output = command.output().unwrap();
         assert!(output.status.success(), "{}", String::from_utf8_lossy(&output.stderr));
-        assert_eq!(fs::read_to_string(&output_path).unwrap(), format!("existing=value\narray={}\n", array));
+        assert_eq!(fs::read_to_string(&output_path).unwrap(), "existing=value\n");
         let stdout = String::from_utf8_lossy(&output.stdout);
         assert!(stdout.ends_with(&format!("array={}\n", array)), "{}", stdout);
         assert!(!stdout.contains("changed="));
@@ -172,7 +188,7 @@ fn test_filter_cli_empty_output() {
             .unwrap();
         assert!(output.status.success(), "{}", String::from_utf8_lossy(&output.stderr));
         assert_eq!(output.stdout, b"array=[]\n");
-        assert_eq!(fs::read_to_string(output_path).unwrap(), "array=[]\n");
+        assert!(!output_path.exists());
     }
 }
 
@@ -235,19 +251,6 @@ fn test_filter_cli_rejects_invalid_inputs() {
 }
 
 #[test]
-fn test_filter_cli_output_write_failure() {
-    let temp = tempdir().unwrap();
-    let output = cargo_bin_cmd!("compare-changes")
-        .args(["--filter", "--paths", "docs/**", "--changes", "[]"])
-        .env("GITHUB_OUTPUT", temp.path())
-        .output()
-        .unwrap();
-    assert_eq!(output.status.code(), Some(6));
-    assert!(String::from_utf8_lossy(&output.stderr).contains("Failed to write GITHUB_OUTPUT"));
-    assert!(output.stdout.is_empty());
-}
-
-#[test]
 fn test_filter_cli_output_file() {
     let temp = tempdir().unwrap();
     let work = temp.path().join("work");
@@ -275,8 +278,12 @@ fn test_filter_cli_output_file() {
         }
         let output = command.output().unwrap();
         assert!(output.status.success(), "{}", String::from_utf8_lossy(&output.stderr));
-        assert_eq!(String::from_utf8(output.stdout).unwrap(), format!("array={}\n", array));
-        assert_eq!(fs::read_to_string(&github_output).unwrap(), format!("array={}\n", array));
+        if output_file.is_some() {
+            assert!(output.stdout.is_empty());
+        } else {
+            assert_eq!(String::from_utf8(output.stdout).unwrap(), format!("array={}\n", array));
+        }
+        assert_eq!(fs::read_to_string(&github_output).unwrap(), "");
     };
 
     run(None);
@@ -381,15 +388,15 @@ fn test_find_preserves_git_pathnames() {
     run_git(&temp, &["commit", "--quiet", "-m", "changed paths"]);
 
     let event_path = temp.path().join("event.json");
-    let output_path = temp.path().join("github-output.txt");
+    let output_path = temp.path().join("changes.json");
     fs::write(&event_path, r#"{"pull_request":{}}"#).unwrap();
 
     let output = cargo_bin_cmd!("compare-changes")
         .current_dir(temp.path())
-        .arg("--find")
+        .args(["--find", "--output-file"])
+        .arg(&output_path)
         .env("GITHUB_EVENT_NAME", "pull_request")
         .env("GITHUB_EVENT_PATH", event_path)
-        .env("GITHUB_OUTPUT", &output_path)
         .output()
         .unwrap();
 
@@ -399,8 +406,7 @@ fn test_find_preserves_git_pathnames() {
         String::from_utf8_lossy(&output.stderr)
     );
 
-    let github_output = fs::read_to_string(output_path).unwrap();
-    let files: Vec<String> = serde_json::from_str(github_output.trim().strip_prefix("array=").unwrap()).unwrap();
+    let files: Vec<String> = serde_json::from_slice(&fs::read(output_path).unwrap()).unwrap();
     assert_eq!(files, expected);
 }
 
@@ -423,7 +429,7 @@ fn test_find_no_renames_lists_both_paths() {
     run_git(&temp, &["commit", "--quiet", "-m", "renamed path"]);
 
     let event_path = temp.path().join("event.json");
-    let output_path = temp.path().join("github-output.txt");
+    let output_path = temp.path().join("changes.json");
     fs::write(&event_path, r#"{"pull_request":{}}"#).unwrap();
 
     let cases: &[(&[&str], &[&str])] = &[
@@ -431,13 +437,13 @@ fn test_find_no_renames_lists_both_paths() {
         (&["--find", "--no-renames"], &["new/file.sh", "old/file.sh"]),
     ];
     for (args, expected) in cases {
-        fs::write(&output_path, "").unwrap();
         let output = cargo_bin_cmd!("compare-changes")
             .current_dir(temp.path())
             .args(*args)
+            .arg("--output-file")
+            .arg(&output_path)
             .env("GITHUB_EVENT_NAME", "pull_request")
             .env("GITHUB_EVENT_PATH", &event_path)
-            .env("GITHUB_OUTPUT", &output_path)
             .output()
             .unwrap();
 
@@ -448,8 +454,7 @@ fn test_find_no_renames_lists_both_paths() {
             String::from_utf8_lossy(&output.stderr)
         );
 
-        let github_output = fs::read_to_string(&output_path).unwrap();
-        let files: Vec<String> = serde_json::from_str(github_output.trim().strip_prefix("array=").unwrap()).unwrap();
+        let files: Vec<String> = serde_json::from_slice(&fs::read(&output_path).unwrap()).unwrap();
         assert_eq!(files, *expected, "arguments: {:?}", args);
     }
 }
@@ -492,9 +497,8 @@ fn test_find_output_file() {
     let output = find(&output_file);
     assert!(output.status.success(), "{}", String::from_utf8_lossy(&output.stderr));
     assert_eq!(fs::read_to_string(&output_file).unwrap(), format!("{}\n", array));
-    assert_eq!(fs::read_to_string(&github_output).unwrap(), format!("array={}\n", array));
+    assert!(!github_output.exists());
 
-    fs::remove_file(&github_output).unwrap();
     let output = find(temp.path());
     assert_eq!(output.status.code(), Some(4));
     assert!(String::from_utf8_lossy(&output.stderr).contains("Failed to write output file"));
@@ -524,7 +528,7 @@ fn test_validate_action_paths() {
         fs::write(
             temp.path().join("action.yml"),
             format!(
-                "name: Validate paths\nruns:\n  using: composite\n  steps:\n    - uses: anttiharju/{}-changes-action@test-ref\n      with:\n        changes: '[]'\n        {}: {}\n",
+                "name: Validate paths\nruns:\n  using: composite\n  steps:\n    - uses: anttiharju/{}-changes-action@test-ref\n      with:\n        file: changes.json\n        {}: {}\n",
                 action, paths_input, value
             ),
         )

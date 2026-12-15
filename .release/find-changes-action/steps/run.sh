@@ -2,13 +2,8 @@
 set -euo pipefail
 
 args=(--find)
-if [[ "$INCLUDE_RENAMED_PATHS" == "true" ]]; then
+if [[ "$OLD_PATH" == "true" ]]; then
   args+=(--no-renames)
 fi
 
-if [[ -n "$OUTPUT_FILE" ]]; then
-  [[ "$OUTPUT_FILE" == /* ]] || OUTPUT_FILE="$GITHUB_WORKSPACE/$OUTPUT_FILE"
-  args+=(--output-file "$OUTPUT_FILE")
-fi
-
-"$BINARY" "${args[@]}"
+bash "$GITHUB_ACTION_PATH/steps/changes.sh" "${args[@]}"

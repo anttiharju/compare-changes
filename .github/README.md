@@ -2,7 +2,8 @@
 
 [![Build](https://github.com/anttiharju/compare-changes/actions/workflows/build.yml/badge.svg)](https://github.com/anttiharju/compare-changes/actions/workflows/build.yml)
 
-Takes the name of a wildcard workflow (`*` in `.github/workflows/*` incl. file extension) and a JSON array generated with [find-changes-action](https://github.com/anttiharju/find-changes-action) as inputs, to output true/false based on whether any of the `on.push.paths` of the wildcard workflow match a file in the JSON array.
+The `file` output from [find-changes-action](https://github.com/anttiharju/find-changes-action) points to a JSON array of changed paths.
+`compare-changes-action` reads that file and sets `changed` to `true` if a path matches the `on.push.paths` patterns in a workflow.
 
 This is useful to introduce job and step granularity to your workflows. One can save a lot of time (and money by reducing runner usage) by executing long-running jobs conditionally.
 

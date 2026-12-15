@@ -41,7 +41,7 @@ pub struct Args {
     #[arg(short, long, value_name = "JSON", required_unless_present_any = ["find", "validate"])]
     pub changes: Option<String>,
 
-    /// Also write the JSON array of --find or --filter to FILE, replacing its content and creating missing parent directories
+    /// Write the JSON array of --find or --filter to FILE instead of the standard output
     #[arg(long, value_name = "FILE", requires = "array_output", value_parser = NonEmptyStringValueParser::new().map(PathBuf::from))]
     pub output_file: Option<PathBuf>,
 

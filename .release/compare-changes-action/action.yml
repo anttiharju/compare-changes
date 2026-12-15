@@ -13,14 +13,9 @@ inputs:
     description: "Workflow file under .github/workflows/. Uses the on.push.paths as input. Mutually exclusive with 'paths'; exactly one of the two must be set."
     required: false
     default: ""
-  changes:
-    description: "JSON array of changed files. Set exactly one of 'changes' or 'changes-file'."
-    required: false
-    default: ""
-  changes-file:
-    description: "File with the JSON array of changed files. Relative paths start at the workspace directory."
-    required: false
-    default: ""
+  file:
+    description: "Path to a file with a JSON array of changed paths."
+    required: true
   debug:
     description: "Enable compare-changes --debug output (true/false)"
     required: false
@@ -88,8 +83,7 @@ runs:
         BINARY: "${{ steps.check.outputs.directory }}/compare-changes"
         WORKFLOW: "${{ inputs.workflow }}"
         PATHS: "${{ inputs.paths }}"
-        CHANGES: "${{ inputs.changes }}"
-        CHANGES_FILE: "${{ inputs.changes-file }}"
+        FILE: "${{ inputs.file }}"
         DEBUG: "${{ inputs.debug }}"
       run: |
         "$$GITHUB_ACTION_PATH/steps/run.sh"

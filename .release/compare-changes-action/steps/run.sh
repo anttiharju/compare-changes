@@ -1,8 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# shellcheck source=.release/.actions/bash/steps/changes.sh
-source "$GITHUB_ACTION_PATH/steps/changes.sh"
+exec < "${FILE:?Set the file input.}"
 
 debug_flag=""
 if [[ "$DEBUG" = "true" ]]; then
@@ -20,9 +19,7 @@ if [[ -z "$WORKFLOW" && -z "$PATHS" ]]; then
 fi
 
 if [[ -n "$WORKFLOW" ]]; then
-  printf 'compare-changes --workflow "%s" --changes "%s"\n' "$WORKFLOW" "$CHANGES"
-  "$BINARY" --workflow "$WORKFLOW" --changes "$CHANGES" $debug_flag
+  "$BINARY" --workflow "$WORKFLOW" --changes - $debug_flag
 else
-  printf 'compare-changes --paths "<inline>" --changes "%s"\n' "$CHANGES"
-  "$BINARY" --paths "$PATHS" --changes "$CHANGES" $debug_flag
+  "$BINARY" --paths "$PATHS" --changes - $debug_flag
 fi

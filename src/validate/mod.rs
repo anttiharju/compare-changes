@@ -338,9 +338,7 @@ fn resolve_workflow_ref(value: &str) -> String {
     format!(".github/workflows/{}", trimmed)
 }
 
-/// Extract comparison and filter action invocations from a YAML file. The
-/// invocation is only harvested when a sibling `changes:` input is present,
-/// matching the safeguard described in the CLI docs.
+/// Require a change source for each action, including workflows that still use v1.
 fn extract_action_invocations(content: &str) -> Vec<Invocation> {
     let lines: Vec<&str> = content.lines().collect();
     let mut out: Vec<Invocation> = Vec::new();
@@ -413,7 +411,7 @@ fn extract_action_invocations(content: &str) -> Vec<Invocation> {
                 if !rest.is_empty() && !rest.contains("${{") {
                     workflow_ref = Some((rest.to_string(), j + 1));
                 }
-            } else if trimmed.starts_with("changes:") {
+            } else if trimmed.starts_with("file:") || trimmed.starts_with("changes-file:") || trimmed.starts_with("changes:") {
                 has_changes = true;
             }
 

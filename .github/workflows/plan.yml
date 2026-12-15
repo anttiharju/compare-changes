@@ -24,8 +24,9 @@ jobs:
         with:
           persist-credentials: false
       - name: Find changes
-        id: changes
         uses: anttiharju/find-changes-action@v1
+        with:
+          output-file: ${{ runner.temp }}/changes.json
       - name: Compare changes
         id: flake
         uses: anttiharju/compare-changes-action@v1
@@ -34,7 +35,7 @@ jobs:
             .cargo/zig/**
             flake.lock
             flake.nix
-          changes: ${{ steps.changes.outputs.array }}
+          changes-file: ${{ runner.temp }}/changes.json
           validate: true
       - if: steps.flake.outputs.changed == 'true'
         name: Install Nix
@@ -137,14 +138,15 @@ jobs:
           fetch-tags: true
 
       - name: Find changes
-        id: changes
         uses: anttiharju/find-changes-action@v1
+        with:
+          output-file: ${{ runner.temp }}/changes.json
 
       - name: Detect changes
         id: changed
         uses: $/.github/actions/detect-changes
         with:
-          changes: ${{ steps.changes.outputs.array }}
+          file: ${{ runner.temp }}/changes.json
 
       - if: always() && !cancelled() && (steps.changed.outputs.rust == 'true' || steps.changed.outputs.release == 'true' || github.event_name == 'push')
         id: semantic
@@ -193,7 +195,7 @@ jobs:
             .release/compare-changes-action/**
             flake.lock
             flake.nix
-          changes: ${{ steps.changes.outputs.array }}
+          file: ${{ runner.temp }}/changes.json
       - if: always() && !cancelled() && steps.changed.outputs.compare-changes-action == 'true' && github.event_name != 'push' && steps.semantic.outputs.type != 'major'
         name: Test chained use (release binary)
         uses: ./.release/compare-changes-action/.output # zizmor: ignore[self-repository] render.sh generates this action at runtime, so $/ syntax will not find it
@@ -202,7 +204,7 @@ jobs:
             .release/compare-changes-action/**
             flake.lock
             flake.nix
-          changes: ${{ steps.changes.outputs.array }}
+          file: ${{ runner.temp }}/changes.json
 
       - if: always() && !cancelled() && (steps.changed.outputs.compare-changes-action == 'true' || github.event_name == 'push' || steps.changed.outputs.rust == 'true')
         name: Inject compiled binary
@@ -220,6 +222,7 @@ jobs:
           checksum="$(sha256sum "$directory/compare-changes" | cut -d ' ' -f1)"
           printf 'export PKG_LINUX_X64_SHA="%s"\n' "$checksum" >> .release/compare-changes-action/values.cache
           .release/render.sh compare-changes-action
+          printf '%s\n' '[".release/compare-changes-action/.output/action.yml"]' > "$RUNNER_TEMP/test.json"
       - if: always() && !cancelled() && (steps.changed.outputs.compare-changes-action == 'true' || github.event_name == 'push' || steps.changed.outputs.rust == 'true')
         name: Test action (compiled binary)
         id: action
@@ -229,7 +232,8 @@ jobs:
             .release/compare-changes-action/**
             flake.nix
             flake.lock
-          changes: '[".release/compare-changes-action/.output/action.yml"]'
+          file: ${{ runner.temp }}/test.json
+          validate: true
           debug: true
       - if: always() && !cancelled() && (steps.changed.outputs.compare-changes-action == 'true' || github.event_name == 'push' || steps.changed.outputs.rust == 'true')
         name: Test action output (compiled binary)

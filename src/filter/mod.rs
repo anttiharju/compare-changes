@@ -1,7 +1,4 @@
 use compare_changes::path_matches;
-use std::env;
-use std::fs::OpenOptions;
-use std::io::Write;
 use std::path::Path;
 
 pub fn run(pattern: &str, files: &[&str], output_file: Option<&Path>) -> Result<(), String> {
@@ -22,19 +19,8 @@ pub fn run(pattern: &str, files: &[&str], output_file: Option<&Path>) -> Result<
 
     if let Some(path) = output_file {
         crate::output_file::write(path, &array)?;
+    } else {
+        println!("array={}", array);
     }
-
-    if let Ok(github_output) = env::var("GITHUB_OUTPUT")
-        && !github_output.is_empty()
-    {
-        let mut output = OpenOptions::new()
-            .create(true)
-            .append(true)
-            .open(github_output)
-            .map_err(|error| format!("Failed to write GITHUB_OUTPUT: {}", error))?;
-        writeln!(output, "array={}", array).map_err(|error| format!("Failed to write GITHUB_OUTPUT: {}", error))?;
-    }
-
-    println!("array={}", array);
     Ok(())
 }
