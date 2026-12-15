@@ -8,7 +8,7 @@ inputs:
   filter:
     description: "One path pattern. The action evaluates each changed file independently against this pattern."
     required: true
-  file:
+  changes:
     description: "Path to a file with a JSON array of changed paths."
     required: true
   debug:
@@ -66,7 +66,7 @@ runs:
       env:
         BINARY: "${{ steps.check.outputs.directory }}/compare-changes"
         FILTER: "${{ inputs.filter }}"
-        FILE: "${{ inputs.file }}"
+        FILE: "${{ inputs.changes }}"
         DEBUG: "${{ inputs.debug }}"
       run: |
         "$$GITHUB_ACTION_PATH/steps/run.sh"

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-exec < "${FILE:?Set the file input.}"
+exec < "${FILE:?Set the changes input.}"
 
 debug_flag=""
 if [[ "$DEBUG" = "true" ]]; then

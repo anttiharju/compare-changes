@@ -6,7 +6,7 @@ This action filters a JSON array of changed files with one GitHub Actions path p
 The action writes the paths that match to a new file in their original order.
 
 The action accepts the output from [find-changes-action](https://github.com/anttiharju/find-changes-action).
-Its `file` output works as the `file` input for [compare-changes-action](https://github.com/anttiharju/compare-changes-action).
+Its `file` output works as the `changes` input for [compare-changes-action](https://github.com/anttiharju/compare-changes-action).
 The filter action does not require a repository checkout.
 
 ## Usage
@@ -33,13 +33,13 @@ jobs:
       - id: filtered
         uses: anttiharju/filter-changes-action@v${PKG_MAJOR_VERSION}
         with:
-          file: ${{ steps.changes.outputs.file }}
+          changes: ${{ steps.changes.outputs.file }}
           filter: .github/** # we are only interested in CI shell scripts
 
       - id: shellcheck
         uses: anttiharju/compare-changes-action@v${PKG_MAJOR_VERSION}
         with:
-          file: ${{ steps.filtered.outputs.file }}
+          changes: ${{ steps.filtered.outputs.file }}
           paths: |
             **.sh
             .shellcheckrc
@@ -54,11 +54,11 @@ The ShellCheck command checks tracked shell scripts under `.github/` when the st
 
 ## Inputs
 
-| Input    | Required | Description                                             |
-| -------- | -------- | ------------------------------------------------------- |
-| `file`   | Yes      | Path to a file with a JSON array of changed paths.      |
-| `filter` | Yes      | One path pattern, applied to each file independently.   |
-| `debug`  | No       | Enable diagnostic output. The default value is `false`. |
+| Input     | Required | Description                                             |
+| --------- | -------- | ------------------------------------------------------- |
+| `changes` | Yes      | Path to a file with a JSON array of changed paths.      |
+| `filter`  | Yes      | One path pattern, applied to each file independently.   |
+| `debug`   | No       | Enable diagnostic output. The default value is `false`. |
 
 Relative paths start at `$$GITHUB_WORKSPACE`.
 

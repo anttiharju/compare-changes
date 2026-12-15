@@ -1,8 +1,8 @@
 name: "Detect changes"
 description: "Decide what steps need running based on changes"
 inputs:
-  file:
-    description: "Path to the JSON file with the changes array"
+  changes:
+    description: "JSON array of changed files"
     required: true
 runs:
   using: "composite"
@@ -15,7 +15,7 @@ runs:
           .github/*/**.yml
           flake.lock
           flake.nix
-        changes-file: ${{ inputs.file }}
+        changes: ${{ inputs.changes }}
     - id: prettier
       uses: anttiharju/compare-changes-action@v1
       with:
@@ -24,7 +24,7 @@ runs:
           **.yml
           flake.lock
           flake.nix
-        changes-file: ${{ inputs.file }}
+        changes: ${{ inputs.changes }}
     - id: compare-changes-action
       uses: anttiharju/compare-changes-action@v1
       with:
@@ -34,7 +34,7 @@ runs:
           .release/render.sh
           flake.lock
           flake.nix
-        changes-file: ${{ inputs.file }}
+        changes: ${{ inputs.changes }}
     - id: find-changes-action
       uses: anttiharju/compare-changes-action@v1
       with:
@@ -44,7 +44,7 @@ runs:
           .release/render.sh
           flake.lock
           flake.nix
-        changes-file: ${{ inputs.file }}
+        changes: ${{ inputs.changes }}
     - id: filter-changes-action
       uses: anttiharju/compare-changes-action@v1
       with:
@@ -54,7 +54,7 @@ runs:
           .release/render.sh
           flake.lock
           flake.nix
-        changes-file: ${{ inputs.file }}
+        changes: ${{ inputs.changes }}
     - id: homebrew-tap
       uses: anttiharju/compare-changes-action@v1
       with:
@@ -63,7 +63,7 @@ runs:
           .release/render.sh
           flake.lock
           flake.nix
-        changes-file: ${{ inputs.file }}
+        changes: ${{ inputs.changes }}
     - id: github
       uses: anttiharju/compare-changes-action@v1
       with:
@@ -71,7 +71,7 @@ runs:
           .release/build.sh
           flake.lock
           flake.nix
-        changes-file: ${{ inputs.file }}
+        changes: ${{ inputs.changes }}
     - id: nix
       uses: anttiharju/compare-changes-action@v1
       with:
@@ -80,7 +80,7 @@ runs:
           .release/render.sh
           flake.lock
           flake.nix
-        changes-file: ${{ inputs.file }}
+        changes: ${{ inputs.changes }}
     - id: rs
       uses: anttiharju/compare-changes-action@v1
       with:
@@ -90,7 +90,7 @@ runs:
           Cargo.toml
           flake.lock
           flake.nix
-        changes-file: ${{ inputs.file }}
+        changes: ${{ inputs.changes }}
     - id: rust
       uses: anttiharju/compare-changes-action@v1
       with:
@@ -102,12 +102,12 @@ runs:
           Cargo.toml
           flake.lock
           flake.nix
-        changes-file: ${{ inputs.file }}
+        changes: ${{ inputs.changes }}
     - id: shellcheck
       uses: anttiharju/compare-changes-action@v1
       with:
         workflow: wildcard/shellcheck.yml
-        changes-file: ${{ inputs.file }}
+        changes: ${{ inputs.changes }}
     - id: zensical
       uses: anttiharju/compare-changes-action@v1
       with:
@@ -116,7 +116,7 @@ runs:
           zensical.toml
           flake.lock
           flake.nix
-        changes-file: ${{ inputs.file }}
+        changes: ${{ inputs.changes }}
     - id: zizmor
       uses: anttiharju/compare-changes-action@v1
       with:
@@ -125,7 +125,7 @@ runs:
           .github/workflows/*.yml
           flake.lock
           flake.nix
-        changes-file: ${{ inputs.file }}
+        changes: ${{ inputs.changes }}
 outputs:
   actionlint:
     description: "Whether actionlint has changed"
