@@ -11,5 +11,7 @@ if [[ -f ./compare-changes ]]; then
     chmod +x compare-changes
   fi
 
-  echo "installed=true" >> "$GITHUB_OUTPUT"
+  if [[ -x ./compare-changes ]]; then
+    echo "installed=true" >> "$GITHUB_OUTPUT"
+  fi
 fi
