@@ -16,16 +16,6 @@ inputs:
 runs:
   using: "composite"
   steps:
-    - name: Validate event
-      shell: sh
-      run: |
-        case "$$GITHUB_EVENT_NAME" in
-          pull_request|merge_group|push) ;;
-          *)
-            echo "::error::Find changes supports only pull_request, merge_group and push events."
-            exit 1
-            ;;
-        esac
     - name: Prepare cache
       id: check
       shell: sh
