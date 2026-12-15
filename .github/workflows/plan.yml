@@ -184,7 +184,6 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           .release/render.sh compare-changes-action
-          printf '%s\n' '[".release/compare-changes-action/.output/action.yml"]' > "$RUNNER_TEMP/test.json"
 
       - if: always() && !cancelled() && steps.changed.outputs.compare-changes-action == 'true' && github.event_name != 'push' && steps.semantic.outputs.type != 'major'
         name: Test action (release binary)
@@ -194,7 +193,7 @@ jobs:
             .release/compare-changes-action/**
             flake.lock
             flake.nix
-          changes: ${{ runner.temp }}/test.json
+          changes: ${{ steps.changes.outputs.array }}
       - if: always() && !cancelled() && steps.changed.outputs.compare-changes-action == 'true' && github.event_name != 'push' && steps.semantic.outputs.type != 'major'
         name: Test chained use (release binary)
         uses: ./.release/compare-changes-action/.output # zizmor: ignore[self-repository] render.sh generates this action at runtime, so $/ syntax will not find it
@@ -203,7 +202,7 @@ jobs:
             .release/compare-changes-action/**
             flake.lock
             flake.nix
-          changes: ${{ runner.temp }}/test.json
+          changes: ${{ steps.changes.outputs.array }}
 
       - if: always() && !cancelled() && (steps.changed.outputs.compare-changes-action == 'true' || github.event_name == 'push' || steps.changed.outputs.rust == 'true')
         name: Inject compiled binary
@@ -230,8 +229,7 @@ jobs:
             .release/compare-changes-action/**
             flake.nix
             flake.lock
-          changes: ${{ runner.temp }}/test.json
-          validate: true
+          changes: '[".release/compare-changes-action/.output/action.yml"]'
           debug: true
       - if: always() && !cancelled() && (steps.changed.outputs.compare-changes-action == 'true' || github.event_name == 'push' || steps.changed.outputs.rust == 'true')
         name: Test action output (compiled binary)
