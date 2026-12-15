@@ -2,7 +2,7 @@
 
 [![Build](https://github.com/anttiharju/compare-changes/actions/workflows/build.yml/badge.svg)](https://github.com/anttiharju/compare-changes/actions/workflows/build.yml)
 
-The `file` output from [find-changes-action](https://github.com/anttiharju/find-changes-action) points to a JSON array of changed paths.
+The `changes` output from [find-changes-action](https://github.com/anttiharju/find-changes-action) points to a JSON array of changed paths.
 `compare-changes-action` reads that file and sets `changed` to `true` if a path matches the `on.push.paths` patterns in a workflow.
 
 This is useful to introduce job and step granularity to your workflows. One can save a lot of time (and money by reducing runner usage) by executing long-running jobs conditionally.

@@ -192,7 +192,7 @@ jobs:
         run: .release/render.sh find-changes-action
       - if: always() && !cancelled() && steps.changed.outputs.compare-changes-action == 'true' && github.event_name != 'push' && steps.semantic.outputs.type != 'major'
         name: Find changes (release binary)
-        id: found
+        id: find
         uses: ./.release/find-changes-action/.output # zizmor: ignore[self-repository] render.sh generates this action at runtime, so $/ syntax will not find it
       - if: always() && !cancelled() && steps.changed.outputs.compare-changes-action == 'true' && github.event_name != 'push' && steps.semantic.outputs.type != 'major'
         name: Test action (release binary)
@@ -202,7 +202,7 @@ jobs:
             .release/compare-changes-action/**
             flake.lock
             flake.nix
-          changes: ${{ steps.found.outputs.file }}
+          changes: ${{ steps.find.outputs.changes }}
       - if: always() && !cancelled() && steps.changed.outputs.compare-changes-action == 'true' && github.event_name != 'push' && steps.semantic.outputs.type != 'major'
         name: Test chained use (release binary)
         uses: ./.release/compare-changes-action/.output # zizmor: ignore[self-repository] render.sh generates this action at runtime, so $/ syntax will not find it
@@ -211,7 +211,7 @@ jobs:
             .release/compare-changes-action/**
             flake.lock
             flake.nix
-          changes: ${{ steps.found.outputs.file }}
+          changes: ${{ steps.find.outputs.changes }}
 
       - if: always() && !cancelled() && (steps.changed.outputs.compare-changes-action == 'true' || github.event_name == 'push' || steps.changed.outputs.rust == 'true')
         name: Inject compiled binary

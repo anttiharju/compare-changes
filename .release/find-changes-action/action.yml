@@ -104,6 +104,6 @@ runs:
       run: |
         rm -rf .tmp-anttiharju-compare-changes
 outputs:
-  file:
+  changes:
     description: "Path to the JSON file with the changes array"
-    value: ${{ steps.run.outputs.file || steps.run_push.outputs.file }}
+    value: ${{ steps.run.outputs.changes || steps.run_push.outputs.changes }}

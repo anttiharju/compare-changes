@@ -9,7 +9,7 @@ This is useful to introduce job and step granularity to your workflows. One can 
 
 ## Inputs
 
-Set `changes` to the `file` output from [find-changes-action](https://github.com/anttiharju/find-changes-action) or [filter-changes-action](https://github.com/anttiharju/filter-changes-action) in the same job.
+Set `changes` to the `changes` output from [find-changes-action](https://github.com/anttiharju/find-changes-action) or [filter-changes-action](https://github.com/anttiharju/filter-changes-action) in the same job.
 Set `workflow` to a file under `.github/workflows/` to use its `on.push.paths` patterns.
 For inline patterns, set `paths` instead of `workflow`.
 
@@ -32,13 +32,13 @@ jobs:
         with:
           persist-credentials: false
       - name: Find changes
-        id: changes
+        id: find
         uses: anttiharju/find-changes-action@v${PKG_MAJOR_VERSION}
       - id: shellcheck
         uses: anttiharju/compare-changes-action@v${PKG_MAJOR_VERSION}
         with:
           workflow: wildcard/shellcheck.yml # see .github/workflows/wildcard/shellcheck.yml below
-          changes: ${{ steps.changes.outputs.file }}
+          changes: ${{ steps.find.outputs.changes }}
       - if: steps.shellcheck.outputs.changed == 'true'
         name: shellcheck
         run: |

@@ -38,13 +38,13 @@ jobs:
           persist-credentials: false
 
       - name: Find changes
-        id: changes
+        id: find
         uses: anttiharju/find-changes-action@v${PKG_MAJOR_VERSION}
 
       - name: Echo changed files
         shell: sh
         env:
-          FILE: ${{ steps.changes.outputs.file }}
+          FILE: ${{ steps.find.outputs.changes }}
         run: |
           cat "$$FILE"
         # ["foo/bar", "baz"]
@@ -52,10 +52,10 @@ jobs:
 
 ## Output
 
-The `file` output contains the absolute path to a temporary file in `runner.temp`.
+The `changes` output contains the absolute path to a temporary file in `runner.temp`.
 The file contains a JSON array of changed paths or `[]` for no changes.
 
-In the same job, pass `file` to the `changes` input of [filter-changes-action](https://github.com/anttiharju/filter-changes-action) or [compare-changes-action](https://github.com/anttiharju/compare-changes-action).
+In the same job, pass the `changes` output to the `changes` input of [filter-changes-action](https://github.com/anttiharju/filter-changes-action) or [compare-changes-action](https://github.com/anttiharju/compare-changes-action).
 For a different job, transfer the file as an artifact.
 
 ## Renamed files
@@ -139,13 +139,13 @@ jobs:
         with:
           persist-credentials: false
       - name: Find changes
-        id: changes
+        id: find
         uses: anttiharju/find-changes-action@v${PKG_MAJOR_VERSION}
       - id: shellcheck
         uses: anttiharju/compare-changes-action@v${PKG_MAJOR_VERSION}
         with:
           workflow: wildcard/shellcheck.yml # storing the stub workflow under wildcard/ prevents it from polluting your repository's $$url/actions UI!
-          changes: ${{ steps.changes.outputs.file }}
+          changes: ${{ steps.find.outputs.changes }}
       - if: steps.shellcheck.outputs.changed == 'true'
         name: shellcheck
         run: git ls-files -z '*.sh' | xargs --null shellcheck --color=always

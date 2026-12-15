@@ -6,7 +6,7 @@ This action filters a JSON array of changed files with one GitHub Actions path p
 The action writes the paths that match to a new file in their original order.
 
 The action accepts the output from [find-changes-action](https://github.com/anttiharju/find-changes-action).
-Its `file` output works as the `changes` input for [compare-changes-action](https://github.com/anttiharju/compare-changes-action).
+Its `changes` output works as the `changes` input for [compare-changes-action](https://github.com/anttiharju/compare-changes-action).
 The filter action does not require a repository checkout.
 
 ## Usage
@@ -27,19 +27,19 @@ jobs:
           persist-credentials: false
 
       - name: Find changes
-        id: changes
+        id: find
         uses: anttiharju/find-changes-action@v${PKG_MAJOR_VERSION}
 
-      - id: filtered
+      - id: filter
         uses: anttiharju/filter-changes-action@v${PKG_MAJOR_VERSION}
         with:
-          changes: ${{ steps.changes.outputs.file }}
+          changes: ${{ steps.find.outputs.changes }}
           filter: .github/** # we are only interested in CI shell scripts
 
       - id: shellcheck
         uses: anttiharju/compare-changes-action@v${PKG_MAJOR_VERSION}
         with:
-          changes: ${{ steps.filtered.outputs.file }}
+          changes: ${{ steps.filter.outputs.changes }}
           paths: |
             **.sh
             .shellcheckrc
@@ -64,7 +64,7 @@ Relative paths start at `$$GITHUB_WORKSPACE`.
 
 ## Output
 
-The `file` output contains the absolute path to a new temporary file in `runner.temp`.
+The `changes` output contains the absolute path to a new temporary file in `runner.temp`.
 The file contains a JSON array of paths that match `filter`.
 If no paths match, the file contains `[]`.
 The input file stays unchanged.

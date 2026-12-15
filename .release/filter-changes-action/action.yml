@@ -71,6 +71,6 @@ runs:
       run: |
         "$$GITHUB_ACTION_PATH/steps/run.sh"
 outputs:
-  file:
+  changes:
     description: "Path to a new JSON file with the paths that match the pattern."
-    value: ${{ steps.run.outputs.file }}
+    value: ${{ steps.run.outputs.changes }}
