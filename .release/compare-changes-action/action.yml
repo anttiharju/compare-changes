@@ -10,90 +10,72 @@ inputs:
     required: false
     default: ""
   workflow:
-    description: "Workflow file under .github/workflows/. Uses the on.push.paths as input. Mutually exclusive with 'paths'; exactly one of the two must be set."
+    description: "Workflow file under .github/workflows/. Set either 'workflow' or 'paths', not both."
     required: false
     default: ""
+  workflow-key:
+    description: "Dot-separated YAML key for the list of path patterns in the workflow."
+    required: false
+    default: "on.push.paths"
   changes:
-    description: "JSON array of changed files. Set exactly one of 'changes' or 'changes-file'."
-    required: false
-    default: ""
-  changes-file:
-    description: "File with the JSON array of changed files. Relative paths start at the workspace directory."
-    required: false
-    default: ""
-  debug:
-    description: "Enable compare-changes --debug output (true/false)"
-    required: false
-    default: "false"
+    description: "Path to a file with a JSON array of changed paths."
+    required: true
   validate:
-    description: "Run 'compare-changes --validate' before comparing (true/false)"
+    description: "Validate repository patterns and the patterns from the selected workflow key before comparison."
     required: false
     default: "false"
 runs:
   using: "composite"
   steps:
-    - name: Prepare cache
-      id: check
-      shell: sh
-      env:
-        VERSION: "$PKG_VERSION"
-      run: |
-        "$$GITHUB_ACTION_PATH/steps/cache.sh"
-    - name: Generate target triple
-      id: target
+    - name: Generate cache key
+      id: generate
       shell: sh
       env:
         OS: ${{ runner.os }} # Possible values are Linux, Windows, or macOS.
         ARCH: ${{ runner.arch }} # Possible values are X86, X64, ARM, or ARM64.
+        VERSION: "$PKG_VERSION"
       run: |
-        "$$GITHUB_ACTION_PATH/steps/target.sh"
-    - if: steps.check.outputs.installed != 'true'
+        "$$GITHUB_ACTION_PATH/steps/cache.sh"
+    - if: steps.generate.outputs.installed != 'true'
       name: Cache
       id: cache
       uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
       with:
-        path: ${{ steps.check.outputs.directory }}/compare-changes
-        key: compare-changes_${PKG_VERSION}_${{ steps.target.outputs.triple }}
-    - if: steps.check.outputs.installed != 'true' && steps.cache.outputs.cache-hit != 'true'
-      name: Download executable
-      working-directory: ${{ steps.check.outputs.directory }}
+        path: ${{ steps.generate.outputs.directory }}/compare-changes
+        key: ${{ steps.generate.outputs.cache-key }}
+    - if: steps.generate.outputs.installed != 'true' && steps.cache.outputs.cache-hit != 'true'
+      name: Install executable
+      working-directory: ${{ steps.generate.outputs.directory }}
       shell: sh
       env:
         GH_TOKEN: ${{ github.token }}
         VERSION: "$PKG_VERSION"
-        TARGET: ${{ steps.target.outputs.triple }}
+        TARGET: ${{ steps.generate.outputs.target-triple }}
       run: |
         "$$GITHUB_ACTION_PATH/steps/install.sh"
     - name: Verify checksum
       shell: sh
       env:
-        BINARY: "${{ steps.check.outputs.directory }}/compare-changes"
-        TARGET: ${{ steps.target.outputs.triple }}
+        BINARY: "${{ steps.generate.outputs.directory }}/compare-changes"
+        TARGET: ${{ steps.generate.outputs.target-triple }}
         MACOS_ARM_SHA: "$PKG_MACOS_ARM_SHA"
         LINUX_ARM_SHA: "$PKG_LINUX_ARM_SHA"
         LINUX_X64_SHA: "$PKG_LINUX_X64_SHA"
       run: |
-        "$$GITHUB_ACTION_PATH/steps/verify.sh"
-    - if: inputs.validate == 'true'
-      name: Validate paths
-      shell: sh
-      env:
-        BINARY: "${{ steps.check.outputs.directory }}/compare-changes"
-      run: |
-        "$$BINARY" --validate
+        "$$GITHUB_ACTION_PATH/steps/checksum.sh"
     - name: Compare changes
       id: run
-      shell: bash
+      shell: sh
       env:
-        BINARY: "${{ steps.check.outputs.directory }}/compare-changes"
-        WORKFLOW: "${{ inputs.workflow }}"
-        PATHS: "${{ inputs.paths }}"
-        CHANGES: "${{ inputs.changes }}"
-        CHANGES_FILE: "${{ inputs.changes-file }}"
-        DEBUG: "${{ inputs.debug }}"
+        BINARY: "${{ steps.generate.outputs.directory }}/compare-changes"
+        COMPARE_CHANGES_WORKFLOW: "${{ inputs.workflow }}"
+        COMPARE_CHANGES_WORKFLOW_KEY: "${{ inputs.workflow-key }}"
+        COMPARE_CHANGES_PATHS: "${{ inputs.paths }}"
+        COMPARE_CHANGES_FILE: "${{ inputs.changes }}"
+        COMPARE_CHANGES_VALIDATE: "${{ inputs.validate }}"
       run: |
-        "$$GITHUB_ACTION_PATH/steps/run.sh"
+        "$$BINARY"
 outputs:
   changed:
-    description: "Boolean indicating if any changed files match the configured paths (from 'paths' input or the workflow's on.push.paths)."
+    description: "True if a changed file matches a pattern from 'paths' or the selected workflow key."
     value: ${{ steps.run.outputs.changed }}
