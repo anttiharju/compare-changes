@@ -102,7 +102,7 @@ runs:
         COMPARE_CHANGES_INCLUDE_RENAMED_PATHS: "${{ inputs.include-renamed-paths }}"
         COMPARE_CHANGES_OUTPUT_FILE_PATH: "${{ inputs.output-file-path }}"
       run: |
-        "$$GITHUB_ACTION_PATH/steps/run-push.sh"
+        "$$GITHUB_ACTION_PATH/steps/auth-and-run.sh"
 
     - if: always()
       name: Remove checkout
