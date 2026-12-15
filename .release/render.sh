@@ -113,8 +113,16 @@ output_patterns=()
 for path in "${output_sources[@]}"; do
   [[ "$path" == ../* ]] && path="${path##*/}"
   output_patterns+=("${path%/}")
-  find "$output" -mindepth 1 -name .git -prune -o -path "$output/${path%/}" -prune -exec rm -rf -- {} +
 done
+
+# The package owns .output. A downstream checkout can contain other packages.
+if [[ "$output" == "$PWD/.output" ]]; then
+  find "$output" -mindepth 1 -maxdepth 1 ! -name .git -exec rm -rf -- {} +
+else
+  for pattern in "${output_patterns[@]}"; do
+    find "$output" -mindepth 1 -name .git -prune -o -path "$output/$pattern" -prune -exec rm -rf -- {} +
+  done
+fi
 
 write_output() {
   local source="$1" path="$2" substitute="${3:-false}" pattern
