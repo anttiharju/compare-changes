@@ -24,7 +24,7 @@ runs:
   using: "composite"
   steps:
     - name: Generate cache key
-      id: key
+      id: generate
       shell: sh
       env:
         OS: ${{ runner.os }} # Possible values are Linux, Windows, or macOS.
@@ -32,28 +32,28 @@ runs:
         VERSION: "$PKG_VERSION"
       run: |
         "$$GITHUB_ACTION_PATH/steps/cache.sh"
-    - if: steps.key.outputs.installed != 'true'
+    - if: steps.generate.outputs.installed != 'true'
       name: Cache
       id: cache
       uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
       with:
-        path: ${{ steps.key.outputs.directory }}/compare-changes
-        key: ${{ steps.key.outputs.cache }}
-    - if: steps.key.outputs.installed != 'true' && steps.cache.outputs.cache-hit != 'true'
+        path: ${{ steps.generate.outputs.directory }}/compare-changes
+        key: ${{ steps.generate.outputs.cache-key }}
+    - if: steps.generate.outputs.installed != 'true' && steps.cache.outputs.cache-hit != 'true'
       name: Install executable
-      working-directory: ${{ steps.key.outputs.directory }}
+      working-directory: ${{ steps.generate.outputs.directory }}
       shell: sh
       env:
         GH_TOKEN: ${{ github.token }}
         VERSION: "$PKG_VERSION"
-        TARGET: ${{ steps.key.outputs.triple }}
+        TARGET: ${{ steps.generate.outputs.triple }}
       run: |
         "$$GITHUB_ACTION_PATH/steps/install.sh"
     - name: Verify checksum
       shell: sh
       env:
-        BINARY: "${{ steps.key.outputs.directory }}/compare-changes"
-        TARGET: ${{ steps.key.outputs.triple }}
+        BINARY: "${{ steps.generate.outputs.directory }}/compare-changes"
+        TARGET: ${{ steps.generate.outputs.triple }}
         MACOS_ARM_SHA: "$PKG_MACOS_ARM_SHA"
         LINUX_ARM_SHA: "$PKG_LINUX_ARM_SHA"
         LINUX_X64_SHA: "$PKG_LINUX_X64_SHA"
@@ -63,7 +63,7 @@ runs:
       id: run
       shell: sh
       env:
-        BINARY: "${{ steps.key.outputs.directory }}/compare-changes"
+        BINARY: "${{ steps.generate.outputs.directory }}/compare-changes"
         COMPARE_CHANGES_WORKFLOW: "${{ inputs.workflow }}"
         COMPARE_CHANGES_PATHS: "${{ inputs.paths }}"
         COMPARE_CHANGES_FILE: "${{ inputs.changes }}"

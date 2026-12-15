@@ -13,7 +13,7 @@ echo "triple=$triple" >> "$GITHUB_OUTPUT"
 
 directory="$RUNNER_TEMP/anttiharju/compare-changes/${VERSION#v}"
 mkdir -p "$directory"
-echo "cache=compare-changes_${VERSION}_${triple}" >> "$GITHUB_OUTPUT"
+echo "cache-key=compare-changes_${VERSION}_${triple}" >> "$GITHUB_OUTPUT"
 echo "directory=$directory" >> "$GITHUB_OUTPUT"
 cd "$directory"
 
