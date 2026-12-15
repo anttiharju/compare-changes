@@ -139,6 +139,8 @@ jobs:
       - name: Find changes
         id: changes
         uses: anttiharju/find-changes-action@v1
+        with:
+          output-file: ${{ runner.temp }}/changes.json
 
       - name: Detect changes
         id: changed
@@ -186,15 +188,6 @@ jobs:
           .release/render.sh compare-changes-action
 
       - if: always() && !cancelled() && steps.changed.outputs.compare-changes-action == 'true' && github.event_name != 'push' && steps.semantic.outputs.type != 'major'
-        name: Render Find changes
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: .release/render.sh find-changes-action
-      - if: always() && !cancelled() && steps.changed.outputs.compare-changes-action == 'true' && github.event_name != 'push' && steps.semantic.outputs.type != 'major'
-        name: Find changes (release binary)
-        id: find
-        uses: ./.release/find-changes-action/.output # zizmor: ignore[self-repository] render.sh generates this action at runtime, so $/ syntax will not find it
-      - if: always() && !cancelled() && steps.changed.outputs.compare-changes-action == 'true' && github.event_name != 'push' && steps.semantic.outputs.type != 'major'
         name: Test action (release binary)
         uses: ./.release/compare-changes-action/.output # zizmor: ignore[self-repository] render.sh generates this action at runtime, so $/ syntax will not find it
         with:
@@ -202,7 +195,7 @@ jobs:
             .release/compare-changes-action/**
             flake.lock
             flake.nix
-          changes: ${{ steps.find.outputs.changes }}
+          changes: ${{ runner.temp }}/changes.json
       - if: always() && !cancelled() && steps.changed.outputs.compare-changes-action == 'true' && github.event_name != 'push' && steps.semantic.outputs.type != 'major'
         name: Test chained use (release binary)
         uses: ./.release/compare-changes-action/.output # zizmor: ignore[self-repository] render.sh generates this action at runtime, so $/ syntax will not find it
@@ -211,7 +204,7 @@ jobs:
             .release/compare-changes-action/**
             flake.lock
             flake.nix
-          changes: ${{ steps.find.outputs.changes }}
+          changes: ${{ runner.temp }}/changes.json
 
       - if: always() && !cancelled() && (steps.changed.outputs.compare-changes-action == 'true' || github.event_name == 'push' || steps.changed.outputs.rust == 'true')
         name: Inject compiled binary
