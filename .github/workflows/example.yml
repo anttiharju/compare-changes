@@ -19,14 +19,14 @@ jobs:
           persist-credentials: false
 
       - name: Find changes
-        id: changes
-        uses: anttiharju/find-changes-action@v1
+        id: find
+        uses: anttiharju/find-changes-action@v2
 
       - id: shellcheck
-        uses: anttiharju/compare-changes-action@v1
+        uses: anttiharju/compare-changes-action@v2
         with:
           workflow: wildcard/shellcheck.yml
-          changes: ${{ steps.changes.outputs.array }}
+          changes: ${{ steps.find.outputs.changes }}
 
       - if: steps.shellcheck.outputs.changed == 'true'
         name: shellcheck
