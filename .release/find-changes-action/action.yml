@@ -78,10 +78,10 @@ runs:
       shell: sh
       env:
         BINARY: ${{ steps.check.outputs.directory }}/compare-changes
-        INCLUDE_RENAMED_PATHS: "${{ inputs.include-renamed-paths }}"
+        COMPARE_CHANGES_INCLUDE_RENAMED_PATHS: "${{ inputs.include-renamed-paths }}"
         COMPARE_CHANGES_OUTPUT_FILE_PATH: "${{ inputs.output-file-path }}"
       run: |
-        "$$GITHUB_ACTION_PATH/steps/run.sh"
+        "$$BINARY" --find
 
     - if: github.event_name == 'push'
       name: Checkout (push)
@@ -99,7 +99,7 @@ runs:
         GITHUB_TOKEN: ${{ github.token }}
         GIT_CONFIG_COUNT: "1"
         GIT_CONFIG_KEY_0: http.${{ github.server_url }}/.extraheader
-        INCLUDE_RENAMED_PATHS: "${{ inputs.include-renamed-paths }}"
+        COMPARE_CHANGES_INCLUDE_RENAMED_PATHS: "${{ inputs.include-renamed-paths }}"
         COMPARE_CHANGES_OUTPUT_FILE_PATH: "${{ inputs.output-file-path }}"
       run: |
         "$$GITHUB_ACTION_PATH/steps/run-push.sh"

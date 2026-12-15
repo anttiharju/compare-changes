@@ -26,7 +26,7 @@ pub struct Args {
     pub find: bool,
 
     /// Disable git rename detection, so that --find lists both the old and the new path of a renamed file
-    #[arg(long, default_value_t = false, requires = "find", conflicts_with_all = ["workflow", "paths", "changes", "validate", "filter"])]
+    #[arg(long, env = "COMPARE_CHANGES_INCLUDE_RENAMED_PATHS", default_value_t = false, requires = "find", conflicts_with_all = ["workflow", "paths", "changes", "validate", "filter"])]
     pub no_renames: bool,
 
     /// Write the changed paths that match one pattern to a JSON file

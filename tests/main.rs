@@ -532,14 +532,28 @@ fn test_find_no_renames_lists_both_paths() {
     let output_path = temp.path().join("changes.json");
     fs::write(&event_path, r#"{"pull_request":{}}"#).unwrap();
 
-    let cases: &[(&[&str], &[&str])] = &[
-        (&["--find"], &["new/file.sh"]),
-        (&["--find", "--no-renames"], &["new/file.sh", "old/file.sh"]),
+    let new_only = &["new/file.sh"][..];
+    let both = &["new/file.sh", "old/file.sh"][..];
+    let cases = [
+        (None, false, new_only),
+        (None, true, both),
+        (Some("true"), false, both),
+        (Some("false"), false, new_only),
+        (Some("false"), true, both),
     ];
-    for (args, expected) in cases {
-        let output = cargo_bin_cmd!("compare-changes")
+    for (value, flag, expected) in cases {
+        let mut cmd = cargo_bin_cmd!("compare-changes");
+        cmd.arg("--find");
+        if flag {
+            cmd.arg("--no-renames");
+        }
+        if let Some(value) = value {
+            cmd.env("COMPARE_CHANGES_INCLUDE_RENAMED_PATHS", value);
+        } else {
+            cmd.env_remove("COMPARE_CHANGES_INCLUDE_RENAMED_PATHS");
+        }
+        let output = cmd
             .current_dir(temp.path())
-            .args(*args)
             .arg("--output-file")
             .arg(&output_path)
             .env("GITHUB_EVENT_NAME", "pull_request")
@@ -549,13 +563,12 @@ fn test_find_no_renames_lists_both_paths() {
 
         assert!(
             output.status.success(),
-            "compare-changes {:?} failed:\n{}",
-            args,
+            "compare-changes --find ({value:?}, flag={flag}) failed:\n{}",
             String::from_utf8_lossy(&output.stderr)
         );
 
         let files: Vec<String> = serde_json::from_slice(&fs::read(&output_path).unwrap()).unwrap();
-        assert_eq!(files, *expected, "arguments: {:?}", args);
+        assert_eq!(files, expected, "value={value:?}, flag={flag}");
     }
 }
 
