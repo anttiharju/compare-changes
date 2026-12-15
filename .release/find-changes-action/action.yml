@@ -16,8 +16,8 @@ inputs:
 runs:
   using: "composite"
   steps:
-    - name: Prepare cache
-      id: check
+    - name: Generate cache key
+      id: key
       shell: sh
       env:
         OS: ${{ runner.os }} # Possible values are Linux, Windows, or macOS.
@@ -25,28 +25,28 @@ runs:
         VERSION: "$PKG_VERSION"
       run: |
         "$$GITHUB_ACTION_PATH/steps/cache.sh"
-    - if: steps.check.outputs.installed != 'true'
+    - if: steps.key.outputs.installed != 'true'
       name: Cache
       id: cache
       uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
       with:
-        path: ${{ steps.check.outputs.directory }}/compare-changes
-        key: ${{ steps.check.outputs.key }}
-    - if: steps.check.outputs.installed != 'true' && steps.cache.outputs.cache-hit != 'true'
+        path: ${{ steps.key.outputs.directory }}/compare-changes
+        key: ${{ steps.key.outputs.cache }}
+    - if: steps.key.outputs.installed != 'true' && steps.cache.outputs.cache-hit != 'true'
       name: Download executable
-      working-directory: ${{ steps.check.outputs.directory }}
+      working-directory: ${{ steps.key.outputs.directory }}
       shell: sh
       env:
         GH_TOKEN: ${{ github.token }}
         VERSION: "$PKG_VERSION"
-        TARGET: ${{ steps.check.outputs.triple }}
+        TARGET: ${{ steps.key.outputs.triple }}
       run: |
         "$$GITHUB_ACTION_PATH/steps/install.sh"
     - name: Verify checksum
       shell: sh
       env:
-        BINARY: "${{ steps.check.outputs.directory }}/compare-changes"
-        TARGET: ${{ steps.check.outputs.triple }}
+        BINARY: "${{ steps.key.outputs.directory }}/compare-changes"
+        TARGET: ${{ steps.key.outputs.triple }}
         MACOS_ARM_SHA: "$PKG_MACOS_ARM_SHA"
         LINUX_ARM_SHA: "$PKG_LINUX_ARM_SHA"
         LINUX_X64_SHA: "$PKG_LINUX_X64_SHA"
@@ -70,7 +70,7 @@ runs:
       working-directory: .tmp-anttiharju-compare-changes/${{ github.repository }}
       shell: sh
       env:
-        BINARY: ${{ steps.check.outputs.directory }}/compare-changes
+        BINARY: ${{ steps.key.outputs.directory }}/compare-changes
         GITHUB_TOKEN: ${{ github.event_name == 'push' && github.token || '' }}
         COMPARE_CHANGES_INCLUDE_RENAMED_PATHS: "${{ inputs.include-renamed-paths }}"
         COMPARE_CHANGES_OUTPUT_PATH: "${{ inputs.output-path }}"
