@@ -19,12 +19,14 @@ fn main() {
         return;
     }
 
-    if args.validate {
+    if args.validate || (args.validate_before_compare && !args.filter) {
         if let Err(err) = validate::run(args.debug) {
             eprintln!("{}", err);
             std::process::exit(exitcode::validate_error());
         }
-        return;
+        if args.validate {
+            return;
+        }
     }
 
     let workflow = args.workflow.as_ref();

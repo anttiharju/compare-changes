@@ -17,7 +17,7 @@ inputs:
     description: "Path to a file with a JSON array of changed paths."
     required: true
   validate:
-    description: "Run 'compare-changes --validate' before comparing (true/false)"
+    description: "Validate repository path patterns before the comparison (true/false)."
     required: false
     default: "false"
 runs:
@@ -65,13 +65,6 @@ runs:
         LINUX_X64_SHA: "$PKG_LINUX_X64_SHA"
       run: |
         "$$GITHUB_ACTION_PATH/steps/verify.sh"
-    - if: inputs.validate == 'true'
-      name: Validate paths
-      shell: sh
-      env:
-        BINARY: "${{ steps.check.outputs.directory }}/compare-changes"
-      run: |
-        "$$BINARY" --validate
     - name: Compare changes
       id: run
       shell: sh
@@ -80,6 +73,7 @@ runs:
         COMPARE_CHANGES_WORKFLOW: "${{ inputs.workflow }}"
         COMPARE_CHANGES_PATHS: "${{ inputs.paths }}"
         COMPARE_CHANGES_FILE: "${{ inputs.changes }}"
+        COMPARE_CHANGES_VALIDATE: "${{ inputs.validate }}"
       run: |
         "$$BINARY"
 outputs:

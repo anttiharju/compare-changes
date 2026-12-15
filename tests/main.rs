@@ -607,6 +607,42 @@ fn test_find_output_file() {
 
 #[cfg(unix)]
 #[test]
+fn test_validate_before_compare() {
+    let temp = tempdir().unwrap();
+    run_git(&temp, &["init", "--quiet"]);
+    let input = write_changes(&temp, &["docs/guide.md"]);
+    let output = temp.path().join("github-output");
+    fs::write(&output, "").unwrap();
+    fs::write(
+        temp.path().join("action.yml"),
+        "runs:\n  using: composite\n  steps:\n    - uses: anttiharju/compare-changes-action@v2\n      with:\n        changes: input.json\n        paths: |\n          docs/**\n",
+    )
+    .unwrap();
+
+    let run = |validate: &str| {
+        cargo_bin_cmd!("compare-changes")
+            .current_dir(temp.path())
+            .env("GITHUB_OUTPUT", &output)
+            .env("COMPARE_CHANGES_FILE", &input)
+            .env("COMPARE_CHANGES_WORKFLOW", "")
+            .env("COMPARE_CHANGES_PATHS", "docs/**")
+            .env("COMPARE_CHANGES_VALIDATE", validate)
+            .assert()
+    };
+
+    run("true").code(5);
+    assert_eq!(fs::read_to_string(&output).unwrap(), "");
+    run("false").success();
+    assert_eq!(fs::read_to_string(&output).unwrap(), "changed=true\n");
+
+    fs::create_dir(temp.path().join("docs")).unwrap();
+    fs::write(temp.path().join("docs/guide.md"), "").unwrap();
+    run("true").success();
+    assert_eq!(fs::read_to_string(&output).unwrap(), "changed=true\nchanged=true\n");
+}
+
+#[cfg(unix)]
+#[test]
 fn test_validate_action_paths() {
     let temp = tempdir().unwrap();
     run_git(&temp, &["init", "--quiet"]);

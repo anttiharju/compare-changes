@@ -37,6 +37,10 @@ pub struct Args {
     #[arg(long, default_value_t = false, conflicts_with_all = ["workflow", "paths", "changes", "find", "filter"])]
     pub validate: bool,
 
+    /// Validate repository path patterns before a comparison
+    #[arg(long, env = input_env("COMPARE_CHANGES_VALIDATE"))]
+    pub validate_before_compare: bool,
+
     /// Workflow file under .github/workflows/
     #[arg(short, long, env = input_env("COMPARE_CHANGES_WORKFLOW"), value_name = "FILE", required_unless_present_any = ["find", "validate", "paths"], conflicts_with = "paths")]
     pub workflow: Option<PathBuf>,

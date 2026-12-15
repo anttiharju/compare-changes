@@ -16,6 +16,10 @@ For inline patterns, set `paths` instead of `workflow`.
 The CLI accepts `COMPARE_CHANGES_WORKFLOW` or `COMPARE_CHANGES_PATHS` instead of `--workflow` or `--paths`.
 `COMPARE_CHANGES_FILE` supplies the path for `--changes`. The CLI ignores empty input variables.
 
+Set `validate` to `true` to validate repository path patterns before the comparison.
+The action passes `validate` to the CLI as `COMPARE_CHANGES_VALIDATE`. The default is `false`.
+If validation fails, the action stops without a `changed` output.
+
 Relative paths start at `$$GITHUB_WORKSPACE`.
 Only the file path enters the environment, so the array does not count toward the command size limit.
 
