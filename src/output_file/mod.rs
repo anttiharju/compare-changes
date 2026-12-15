@@ -42,31 +42,20 @@ pub fn write_changes(output_file: Option<&Path>, array: &str) -> Result<(), Stri
         return write(path, array);
     }
 
-    // The actions set this variable even when the caller omits the optional input.
-    const INPUT: &str = "COMPARE_CHANGES_OUTPUT_FILE_PATH";
-    let input = match env::var(INPUT) {
-        Ok(value) => value,
-        Err(env::VarError::NotPresent) => {
-            let path = write_unique(Path::new(""), array)?;
-            println!("{}", path.display());
-            return Ok(());
-        }
-        Err(error) => return Err(format!("Failed to read {INPUT}: {error}")),
-    };
+    const INPUT: &str = "COMPARE_CHANGES_OUTPUT_PATH";
+    if env::var_os(INPUT).is_none() {
+        let path = write_unique(Path::new(""), array)?;
+        println!("{}", path.display());
+        return Ok(());
+    }
+
+    let mut directory = env_path(INPUT)?;
+    if directory.is_relative() {
+        directory = env_path("GITHUB_WORKSPACE")?.join(directory);
+    }
     let github_output = env_path("GITHUB_OUTPUT")?;
-    let path = if input.is_empty() {
-        write_unique(&env_path("RUNNER_TEMP")?, array)?
-    } else {
-        if input.contains(['\r', '\n']) {
-            return Err("output-file-path must contain a single line".to_string());
-        }
-        let mut path = PathBuf::from(input);
-        if path.is_relative() {
-            path = env_path("GITHUB_WORKSPACE")?.join(path);
-        }
-        write(&path, array)?;
-        path
-    };
+    fs::create_dir_all(&directory).map_err(|error| format!("Failed to create output directory '{}': {}", directory.display(), error))?;
+    let path = write_unique(&directory, array)?;
     OpenOptions::new()
         .append(true)
         .open(github_output)

@@ -54,11 +54,11 @@ The ShellCheck command checks tracked shell scripts under `.github/` when the st
 
 ## Inputs
 
-| Input              | Required | Description                                           |
-| ------------------ | -------- | ----------------------------------------------------- |
-| `changes`          | Yes      | Path to a file with a JSON array of changed paths.    |
-| `output-file-path` | No       | Path for the JSON file with the changes array.        |
-| `filter`           | Yes      | One path pattern, applied to each file independently. |
+| Input         | Required | Description                                           |
+| ------------- | -------- | ----------------------------------------------------- |
+| `changes`     | Yes      | Path to a file with a JSON array of changed paths.    |
+| `output-path` | No       | Directory for the JSON file.                          |
+| `filter`      | Yes      | One path pattern, applied to each file independently. |
 
 Relative paths start at `$$GITHUB_WORKSPACE`.
 
@@ -69,11 +69,11 @@ To log the input paths, set `COMPARE_CHANGES_DEBUG` to `"true"` at the workflow,
 ## Output
 
 The `changes` output contains the absolute path to the JSON file.
-By default, the action creates a unique file in `runner.temp`.
-If you set `output-file-path`, the action creates missing directories and replaces the contents of the specified file.
+The action creates a unique JSON file in the directory specified by `output-path`.
+The default directory is `runner.temp`.
+If the directory does not exist, the action creates it.
 The file contains a JSON array of paths that match `filter`.
 If no paths match, the file contains `[]`.
-To keep the input file unchanged, use a different path for `output-file-path`.
 
 ## More Information
 

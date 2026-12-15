@@ -5,10 +5,10 @@ branding:
   icon: check-circle
   color: blue
 inputs:
-  output-file-path:
-    description: "Path for the changes array. By default, the action creates a unique file in runner.temp."
+  output-path:
+    description: "Directory for the unique JSON file with the changes array."
     required: false
-    default: ""
+    default: "${{ runner.temp }}"
   include-renamed-paths:
     description: "If true (default), the action lists both the old and new paths of a renamed file. If false, it lists only the new path for renames that Git detects."
     required: false
@@ -79,7 +79,7 @@ runs:
       env:
         BINARY: ${{ steps.check.outputs.directory }}/compare-changes
         COMPARE_CHANGES_INCLUDE_RENAMED_PATHS: "${{ inputs.include-renamed-paths }}"
-        COMPARE_CHANGES_OUTPUT_FILE_PATH: "${{ inputs.output-file-path }}"
+        COMPARE_CHANGES_OUTPUT_PATH: "${{ inputs.output-path }}"
       run: |
         "$$BINARY" --find
 
@@ -100,7 +100,7 @@ runs:
         GIT_CONFIG_COUNT: "1"
         GIT_CONFIG_KEY_0: http.${{ github.server_url }}/.extraheader
         COMPARE_CHANGES_INCLUDE_RENAMED_PATHS: "${{ inputs.include-renamed-paths }}"
-        COMPARE_CHANGES_OUTPUT_FILE_PATH: "${{ inputs.output-file-path }}"
+        COMPARE_CHANGES_OUTPUT_PATH: "${{ inputs.output-path }}"
       run: |
         "$$GITHUB_ACTION_PATH/steps/auth-and-run.sh"
 

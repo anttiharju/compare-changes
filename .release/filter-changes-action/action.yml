@@ -11,10 +11,10 @@ inputs:
   changes:
     description: "Path to a file with a JSON array of changed paths."
     required: true
-  output-file-path:
-    description: "Path for the changes array. By default, the action creates a unique file in runner.temp."
+  output-path:
+    description: "Directory for the unique JSON file with the changes array."
     required: false
-    default: ""
+    default: "${{ runner.temp }}"
 runs:
   using: "composite"
   steps:
@@ -66,7 +66,7 @@ runs:
       env:
         BINARY: "${{ steps.check.outputs.directory }}/compare-changes"
         COMPARE_CHANGES_PATHS: "${{ inputs.filter }}"
-        COMPARE_CHANGES_OUTPUT_FILE_PATH: "${{ inputs.output-file-path }}"
+        COMPARE_CHANGES_OUTPUT_PATH: "${{ inputs.output-path }}"
         COMPARE_CHANGES_FILE: "${{ inputs.changes }}"
       run: |
         "$$BINARY" --filter

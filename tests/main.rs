@@ -341,7 +341,8 @@ fn test_filter_cli_output_file() {
 #[test]
 fn test_actions_create_unique_files_and_publish_only_paths() {
     let temp = tempdir().unwrap();
-    let dir = temp.path();
+    let dir = temp.path().join("custom output");
+    fs::create_dir(&dir).unwrap();
     let github_output = dir.join("output");
     let event = dir.join("event");
     fs::write(&event, r#"{"before":"0000000000000000000000000000000000000000"}"#).unwrap();
@@ -349,8 +350,9 @@ fn test_actions_create_unique_files_and_publish_only_paths() {
     fs::write(dir.join("changes.json"), "keep").unwrap();
     let action = || {
         let mut cmd = cargo_bin_cmd!("compare-changes");
-        cmd.env("COMPARE_CHANGES_OUTPUT_FILE_PATH", "")
-            .env("RUNNER_TEMP", dir)
+        cmd.env("COMPARE_CHANGES_OUTPUT_PATH", &dir)
+            .env_remove("RUNNER_TEMP")
+            .env("GITHUB_WORKSPACE", temp.path())
             .env("GITHUB_OUTPUT", &github_output);
         cmd
     };
@@ -361,6 +363,7 @@ fn test_actions_create_unique_files_and_publish_only_paths() {
         .assert()
         .success();
     action()
+        .env("COMPARE_CHANGES_OUTPUT_PATH", "custom output")
         .args(["--filter", "--paths", "src/**", "--changes"])
         .arg(write_changes(&temp, &["docs/a", "src/a"]))
         .assert()
@@ -378,24 +381,26 @@ fn test_actions_create_unique_files_and_publish_only_paths() {
 }
 
 #[test]
-fn test_action_output_file_path() {
+fn test_action_output_path_creates_directories_and_rejects_files() {
     let temp = tempdir().unwrap();
     let github_output = temp.path().join("output");
-    let path = temp.path().join("nested/my changes.json");
-    for input in [Path::new("nested/my changes.json"), &path] {
-        fs::write(&github_output, "").unwrap();
+    fs::write(&github_output, "").unwrap();
+    let run = |directory: &Path| {
         cargo_bin_cmd!("compare-changes")
             .args(["--filter", "--paths", "src/**", "--changes"])
             .arg(write_changes(&temp, &[]))
-            .env("COMPARE_CHANGES_OUTPUT_FILE_PATH", input)
+            .env("COMPARE_CHANGES_OUTPUT_PATH", directory)
             .env("GITHUB_WORKSPACE", temp.path())
             .env("GITHUB_OUTPUT", &github_output)
             .assert()
-            .success();
-        assert_eq!(fs::read_to_string(&path).unwrap(), "[]\n");
-        assert_eq!(fs::read_to_string(&github_output).unwrap(), format!("changes={}\n", path.display()));
-        fs::write(&path, "replace me").unwrap();
-    }
+    };
+    run(Path::new("nested/my changes")).success();
+    let path = temp.path().join("nested/my changes/changes.json");
+    assert_eq!(fs::read_to_string(&path).unwrap(), "[]\n");
+    fs::write(&path, "keep").unwrap();
+    run(&path).failure();
+    assert_eq!(fs::read_to_string(&path).unwrap(), "keep");
+    assert_eq!(fs::read_to_string(&github_output).unwrap(), format!("changes={}\n", path.display()));
 }
 
 #[test]
