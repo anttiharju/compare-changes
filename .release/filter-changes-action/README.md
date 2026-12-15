@@ -62,6 +62,8 @@ The ShellCheck command checks tracked shell scripts under `.github/` when the st
 
 Relative paths start at `$$GITHUB_WORKSPACE`.
 
+The action passes `filter` to the CLI as `COMPARE_CHANGES_PATHS` and `changes` as `COMPARE_CHANGES_FILE`.
+
 To log the input paths, set `COMPARE_CHANGES_DEBUG` to `"true"` at the workflow, job, or step level. The default is `"false"`.
 
 ## Output

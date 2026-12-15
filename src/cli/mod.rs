@@ -5,6 +5,14 @@ use std::path::PathBuf;
 mod style;
 use style::get_style;
 
+// Composite actions pass an empty string for each omitted input.
+fn input_env(name: &'static str) -> Option<&'static str> {
+    match std::env::var_os(name) {
+        Some(value) if value.is_empty() => None,
+        _ => Some(name),
+    }
+}
+
 #[derive(Parser)]
 #[command(
     version,
@@ -30,15 +38,15 @@ pub struct Args {
     pub validate: bool,
 
     /// Workflow file under .github/workflows/
-    #[arg(short, long, value_name = "FILE", required_unless_present_any = ["find", "validate", "paths"], conflicts_with = "paths")]
+    #[arg(short, long, env = input_env("COMPARE_CHANGES_WORKFLOW"), value_name = "FILE", required_unless_present_any = ["find", "validate", "paths"], conflicts_with = "paths")]
     pub workflow: Option<PathBuf>,
 
     /// Newline-separated comparison patterns, or one pattern with --filter (alternative to --workflow)
-    #[arg(short, long, value_name = "PATHS", required_unless_present_any = ["find", "validate", "workflow"])]
+    #[arg(short, long, env = input_env("COMPARE_CHANGES_PATHS"), value_name = "PATHS", required_unless_present_any = ["find", "validate", "workflow"])]
     pub paths: Option<String>,
 
     /// Read the JSON array of changed paths from FILE
-    #[arg(short, long, value_name = "FILE", required_unless_present_any = ["find", "validate"])]
+    #[arg(short, long, env = input_env("COMPARE_CHANGES_FILE"), value_name = "FILE", required_unless_present_any = ["find", "validate"])]
     pub changes: Option<PathBuf>,
 
     /// Write --find or --filter results to FILE. By default, create a unique file in the current directory and print its path

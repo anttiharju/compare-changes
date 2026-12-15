@@ -746,6 +746,35 @@ fn test_validate_excludes_ignored_files() {
 }
 
 #[test]
+fn test_compare_environment_inputs() {
+    let temp = prepare_workflow_with_patterns(&["docs/**"]);
+    let input = write_changes(&temp, &["docs/guide.md"]);
+    let run = |workflow: &str, paths: &str| {
+        let mut cmd = cargo_bin_cmd!("compare-changes");
+        cmd.current_dir(temp.path())
+            .env_remove("GITHUB_OUTPUT")
+            .env("COMPARE_CHANGES_FILE", &input)
+            .env("COMPARE_CHANGES_WORKFLOW", workflow)
+            .env("COMPARE_CHANGES_PATHS", paths);
+        cmd
+    };
+
+    for (workflow, paths) in [("template.yml", ""), ("", "src/**\ndocs/**")] {
+        let output = run(workflow, paths).output().unwrap();
+        assert!(output.status.success(), "{}", String::from_utf8_lossy(&output.stderr));
+        assert!(String::from_utf8_lossy(&output.stdout).contains("changed=true"));
+    }
+    run("", "").assert().code(2);
+    run("template.yml", "docs/**").assert().code(2);
+    run("", "docs/**").env("COMPARE_CHANGES_FILE", "").assert().code(2);
+    run("", "src/**")
+        .args(["--paths", "docs/**"])
+        .assert()
+        .success()
+        .stdout("path 'docs/**' matched file 'docs/guide.md'\nchanged=true\n");
+}
+
+#[test]
 fn test_debug_environment() {
     let temp = tempdir().unwrap();
     let input = write_changes(&temp, &["src/main.rs"]);

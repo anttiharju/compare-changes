@@ -74,14 +74,14 @@ runs:
         "$$BINARY" --validate
     - name: Compare changes
       id: run
-      shell: bash
+      shell: sh
       env:
         BINARY: "${{ steps.check.outputs.directory }}/compare-changes"
-        WORKFLOW: "${{ inputs.workflow }}"
-        PATHS: "${{ inputs.paths }}"
-        FILE: "${{ inputs.changes }}"
+        COMPARE_CHANGES_WORKFLOW: "${{ inputs.workflow }}"
+        COMPARE_CHANGES_PATHS: "${{ inputs.paths }}"
+        COMPARE_CHANGES_FILE: "${{ inputs.changes }}"
       run: |
-        "$$GITHUB_ACTION_PATH/steps/run.sh"
+        "$$BINARY"
 outputs:
   changed:
     description: "Boolean indicating if any changed files match the configured paths (from 'paths' input or the workflow's on.push.paths)."
