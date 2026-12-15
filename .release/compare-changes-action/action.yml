@@ -16,10 +16,6 @@ inputs:
   changes:
     description: "Path to a file with a JSON array of changed paths."
     required: true
-  debug:
-    description: "Enable compare-changes --debug output (true/false)"
-    required: false
-    default: "false"
   validate:
     description: "Run 'compare-changes --validate' before comparing (true/false)"
     required: false
@@ -84,7 +80,6 @@ runs:
         WORKFLOW: "${{ inputs.workflow }}"
         PATHS: "${{ inputs.paths }}"
         FILE: "${{ inputs.changes }}"
-        DEBUG: "${{ inputs.debug }}"
       run: |
         "$$GITHUB_ACTION_PATH/steps/run.sh"
 outputs:

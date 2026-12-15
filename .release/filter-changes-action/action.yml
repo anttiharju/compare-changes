@@ -15,10 +15,6 @@ inputs:
     description: "Path for the changes array. By default, the action creates a unique file in runner.temp."
     required: false
     default: ""
-  debug:
-    description: "Enable compare-changes --debug output (true/false)"
-    required: false
-    default: "false"
 runs:
   using: "composite"
   steps:
@@ -72,7 +68,6 @@ runs:
         FILTER: "${{ inputs.filter }}"
         COMPARE_CHANGES_OUTPUT_FILE_PATH: "${{ inputs.output-file-path }}"
         FILE: "${{ inputs.changes }}"
-        DEBUG: "${{ inputs.debug }}"
       run: |
         "$$GITHUB_ACTION_PATH/steps/run.sh"
 outputs:

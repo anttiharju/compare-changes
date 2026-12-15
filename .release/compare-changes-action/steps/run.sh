@@ -1,11 +1,6 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-debug_flag=""
-if [[ "$DEBUG" = "true" ]]; then
-  debug_flag="--debug"
-fi
-
 if [[ -n "$WORKFLOW" && -n "$PATHS" ]]; then
   echo "compare-changes: only one of 'workflow' or 'paths' input may be set" >&2
   exit 1
@@ -17,7 +12,7 @@ if [[ -z "$WORKFLOW" && -z "$PATHS" ]]; then
 fi
 
 if [[ -n "$WORKFLOW" ]]; then
-  "$BINARY" --workflow "$WORKFLOW" --changes "$FILE" $debug_flag
+  "$BINARY" --workflow "$WORKFLOW" --changes "$FILE"
 else
-  "$BINARY" --paths "$PATHS" --changes "$FILE" $debug_flag
+  "$BINARY" --paths "$PATHS" --changes "$FILE"
 fi

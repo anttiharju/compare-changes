@@ -16,6 +16,8 @@ For inline patterns, set `paths` instead of `workflow`.
 Relative paths start at `$$GITHUB_WORKSPACE`.
 Only the file path enters the environment, so the array does not count toward the command size limit.
 
+To log the patterns and changed paths, set `COMPARE_CHANGES_DEBUG` to `"true"` at the workflow, job, or step level. The default is `"false"`.
+
 ## Trivial example
 
 ```yml

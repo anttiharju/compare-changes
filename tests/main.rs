@@ -746,6 +746,26 @@ fn test_validate_excludes_ignored_files() {
 }
 
 #[test]
+fn test_debug_environment() {
+    let temp = tempdir().unwrap();
+    let input = write_changes(&temp, &["src/main.rs"]);
+    let run = |value: &str| {
+        let mut cmd = cargo_bin_cmd!("compare-changes");
+        cmd.args(["--paths", "docs/**", "--changes"])
+            .arg(&input)
+            .env_remove("GITHUB_OUTPUT")
+            .env("COMPARE_CHANGES_DEBUG", value);
+        cmd
+    };
+
+    run("false").assert().success().stdout("changed=false\n");
+    let debug = "inline paths:\n- docs/**\nfiles:\n- src/main.rs\nchanged=false\n";
+    run("true").assert().success().stdout(debug);
+    run("false").arg("--debug").assert().success().stdout(debug);
+    run("invalid").assert().failure();
+}
+
+#[test]
 fn test_changes_output() {
     let temp = prepare_workflow_with_patterns(&["1", "2", "3"]);
     let (stdout, stderr) = run_bin_with_changes(&temp, &["foo/bar", "baz", "3"], true);

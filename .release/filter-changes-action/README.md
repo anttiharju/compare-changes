@@ -54,14 +54,15 @@ The ShellCheck command checks tracked shell scripts under `.github/` when the st
 
 ## Inputs
 
-| Input              | Required | Description                                             |
-| ------------------ | -------- | ------------------------------------------------------- |
-| `changes`          | Yes      | Path to a file with a JSON array of changed paths.      |
-| `output-file-path` | No       | Path for the JSON file with the changes array.          |
-| `filter`           | Yes      | One path pattern, applied to each file independently.   |
-| `debug`            | No       | Enable diagnostic output. The default value is `false`. |
+| Input              | Required | Description                                           |
+| ------------------ | -------- | ----------------------------------------------------- |
+| `changes`          | Yes      | Path to a file with a JSON array of changed paths.    |
+| `output-file-path` | No       | Path for the JSON file with the changes array.        |
+| `filter`           | Yes      | One path pattern, applied to each file independently. |
 
 Relative paths start at `$$GITHUB_WORKSPACE`.
+
+To log the input paths, set `COMPARE_CHANGES_DEBUG` to `"true"` at the workflow, job, or step level. The default is `"false"`.
 
 ## Output
 

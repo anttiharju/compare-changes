@@ -46,7 +46,7 @@ pub struct Args {
     pub output_file: Option<PathBuf>,
 
     /// Enable debug output
-    #[arg(short, long)]
+    #[arg(short, long, env = "COMPARE_CHANGES_DEBUG")]
     pub debug: bool,
 }
 
