@@ -134,7 +134,7 @@ on:
       - "**.sh"
       - ".shellcheckrc"
 jobs:
-  test-example:
+  example:
     runs-on: ubuntu-latest
     permissions:
       contents: read
