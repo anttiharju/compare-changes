@@ -108,10 +108,8 @@ pub fn run(debug: bool, no_renames: bool, output_file: Option<&Path>) -> Result<
     let event_data = get_event_data(debug)?;
     let diff_base = fetch_diff_base(&event_name, &event_data)?;
     let files = run_git_diff(diff_base.as_deref(), no_renames)?;
-    if let Some(path) = output_file {
-        let array = serde_json::to_string(&files).map_err(|e| format!("Failed to serialize changed files: {}", e))?;
-        crate::output_file::write(path, &array)?;
-    } else {
+    let array = serde_json::to_string(&files).map_err(|e| format!("Failed to serialize changed files: {}", e))?;
+    if !crate::output_file::write_if_requested(output_file, &array)? {
         print_changes(&files);
     }
 

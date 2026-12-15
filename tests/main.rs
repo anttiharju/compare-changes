@@ -302,6 +302,65 @@ fn test_filter_cli_output_file() {
 }
 
 #[test]
+fn test_actions_create_unique_files_and_publish_only_paths() {
+    let temp = tempdir().unwrap();
+    let dir = temp.path();
+    let github_output = dir.join("output");
+    let event = dir.join("event");
+    fs::write(&event, r#"{"before":"0000000000000000000000000000000000000000"}"#).unwrap();
+    fs::write(&github_output, "existing=value\n").unwrap();
+    fs::write(dir.join("changes.json"), "keep").unwrap();
+    let action = || {
+        let mut cmd = cargo_bin_cmd!("compare-changes");
+        cmd.env("COMPARE_CHANGES_OUTPUT_FILE_PATH", "")
+            .env("RUNNER_TEMP", dir)
+            .env("GITHUB_OUTPUT", &github_output);
+        cmd
+    };
+    action()
+        .arg("--find")
+        .env("GITHUB_EVENT_NAME", "push")
+        .env("GITHUB_EVENT_PATH", event)
+        .assert()
+        .success();
+    action()
+        .args(["--filter", "--paths", "src/**", "--changes", "-"])
+        .write_stdin(r#"["docs/a","src/a"]"#)
+        .assert()
+        .success()
+        .stdout("");
+    assert_eq!(fs::read_to_string(dir.join("changes.json")).unwrap(), "keep");
+    let found = dir.join("changes-1.json");
+    let filtered = dir.join("changes-2.json");
+    assert_eq!(fs::read_to_string(&found).unwrap(), "[]\n");
+    assert_eq!(fs::read_to_string(&filtered).unwrap(), "[\"src/a\"]\n");
+    assert_eq!(
+        fs::read_to_string(github_output).unwrap(),
+        format!("existing=value\nchanges={}\nchanges={}\n", found.display(), filtered.display())
+    );
+}
+
+#[test]
+fn test_action_output_file_path() {
+    let temp = tempdir().unwrap();
+    let github_output = temp.path().join("output");
+    let path = temp.path().join("nested/my changes.json");
+    for input in [Path::new("nested/my changes.json"), &path] {
+        fs::write(&github_output, "").unwrap();
+        cargo_bin_cmd!("compare-changes")
+            .args(["--filter", "--paths", "src/**", "--changes", "[]"])
+            .env("COMPARE_CHANGES_OUTPUT_FILE_PATH", input)
+            .env("GITHUB_WORKSPACE", temp.path())
+            .env("GITHUB_OUTPUT", &github_output)
+            .assert()
+            .success();
+        assert_eq!(fs::read_to_string(&path).unwrap(), "[]\n");
+        assert_eq!(fs::read_to_string(&github_output).unwrap(), format!("changes={}\n", path.display()));
+        fs::write(&path, "replace me").unwrap();
+    }
+}
+
+#[test]
 fn test_filter_cli_output_file_write_failure() {
     let temp = tempdir().unwrap();
     let github_output = temp.path().join("github-output.txt");

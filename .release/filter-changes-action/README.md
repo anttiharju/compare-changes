@@ -3,7 +3,7 @@
 [![Build](https://github.com/anttiharju/compare-changes/actions/workflows/build.yml/badge.svg)](https://github.com/anttiharju/compare-changes/actions/workflows/build.yml)
 
 This action filters a JSON array of changed files with one GitHub Actions path pattern.
-The action writes the paths that match to a new file in their original order.
+The action writes the paths that match to a file in their original order.
 
 The action accepts the output from [find-changes-action](https://github.com/anttiharju/find-changes-action).
 Its `changes` output works as the `changes` input for [compare-changes-action](https://github.com/anttiharju/compare-changes-action).
@@ -54,20 +54,23 @@ The ShellCheck command checks tracked shell scripts under `.github/` when the st
 
 ## Inputs
 
-| Input     | Required | Description                                             |
-| --------- | -------- | ------------------------------------------------------- |
-| `changes` | Yes      | Path to a file with a JSON array of changed paths.      |
-| `filter`  | Yes      | One path pattern, applied to each file independently.   |
-| `debug`   | No       | Enable diagnostic output. The default value is `false`. |
+| Input              | Required | Description                                             |
+| ------------------ | -------- | ------------------------------------------------------- |
+| `changes`          | Yes      | Path to a file with a JSON array of changed paths.      |
+| `output-file-path` | No       | Path for the JSON file with the changes array.          |
+| `filter`           | Yes      | One path pattern, applied to each file independently.   |
+| `debug`            | No       | Enable diagnostic output. The default value is `false`. |
 
 Relative paths start at `$$GITHUB_WORKSPACE`.
 
 ## Output
 
-The `changes` output contains the absolute path to a new temporary file in `runner.temp`.
+The `changes` output contains the absolute path to the JSON file.
+By default, the action creates a unique file in `runner.temp`.
+If you set `output-file-path`, the action creates missing directories and replaces the contents of the specified file.
 The file contains a JSON array of paths that match `filter`.
 If no paths match, the file contains `[]`.
-The input file stays unchanged.
+To keep the input file unchanged, use a different path for `output-file-path`.
 
 ## More Information
 

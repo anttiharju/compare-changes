@@ -11,6 +11,10 @@ inputs:
   changes:
     description: "Path to a file with a JSON array of changed paths."
     required: true
+  output-file-path:
+    description: "Path for the changes array. By default, the action creates a unique file in runner.temp."
+    required: false
+    default: ""
   debug:
     description: "Enable compare-changes --debug output (true/false)"
     required: false
@@ -66,11 +70,12 @@ runs:
       env:
         BINARY: "${{ steps.check.outputs.directory }}/compare-changes"
         FILTER: "${{ inputs.filter }}"
+        COMPARE_CHANGES_OUTPUT_FILE_PATH: "${{ inputs.output-file-path }}"
         FILE: "${{ inputs.changes }}"
         DEBUG: "${{ inputs.debug }}"
       run: |
         "$$GITHUB_ACTION_PATH/steps/run.sh"
 outputs:
   changes:
-    description: "Path to a new JSON file with the paths that match the pattern."
+    description: "Path to the JSON file with the paths that match the pattern."
     value: ${{ steps.run.outputs.changes }}

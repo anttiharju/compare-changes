@@ -52,7 +52,10 @@ jobs:
 
 ## Output
 
-The `changes` output contains the absolute path to a temporary file in `runner.temp`.
+The `changes` output contains the absolute path to the JSON file.
+By default, the action creates a unique file in `runner.temp`.
+If you set `output-file-path`, the action creates missing directories and replaces the contents of the specified file.
+Relative paths start at `$$GITHUB_WORKSPACE`.
 The file contains a JSON array of changed paths or `[]` for no changes.
 
 In the same job, pass the `changes` output to the `changes` input of [filter-changes-action](https://github.com/anttiharju/filter-changes-action) or [compare-changes-action](https://github.com/anttiharju/compare-changes-action).
@@ -73,6 +76,7 @@ The CLI keeps Git rename detection by default. Use `compare-changes --find --no-
 | Input                   | Required | Default | Description                                     |
 | ----------------------- | -------- | ------- | ----------------------------------------------- |
 | `include-renamed-paths` | No       | `true`  | Include the old path when Git detects a rename. |
+| `output-file-path`      | No       | `""`    | Path for the JSON file with the changes array.  |
 
 ## Validation example
 
