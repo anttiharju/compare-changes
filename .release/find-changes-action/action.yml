@@ -71,34 +71,20 @@ runs:
         path: .tmp-anttiharju-compare-changes/${{ github.repository }}
         fetch-depth: 2
         persist-credentials: false
-    - if: github.event_name == 'pull_request' || github.event_name == 'merge_group'
-      name: Find changes (pull_request / merge_group)
-      id: run
-      working-directory: .tmp-anttiharju-compare-changes/${{ github.repository }}
-      shell: sh
-      env:
-        BINARY: ${{ steps.check.outputs.directory }}/compare-changes
-        COMPARE_CHANGES_INCLUDE_RENAMED_PATHS: "${{ inputs.include-renamed-paths }}"
-        COMPARE_CHANGES_OUTPUT_PATH: "${{ inputs.output-path }}"
-      run: |
-        "$$BINARY" --find
-
     - if: github.event_name == 'push'
       name: Checkout (push)
       uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       with:
         path: .tmp-anttiharju-compare-changes/${{ github.repository }}
         persist-credentials: false
-    - if: github.event_name == 'push'
-      name: Find changes (push)
-      id: run_push
+    - if: github.event_name == 'pull_request' || github.event_name == 'merge_group' || github.event_name == 'push'
+      name: Find changes
+      id: find
       working-directory: .tmp-anttiharju-compare-changes/${{ github.repository }}
       shell: sh
       env:
         BINARY: ${{ steps.check.outputs.directory }}/compare-changes
-        GITHUB_TOKEN: ${{ github.token }}
-        GIT_CONFIG_COUNT: "1"
-        GIT_CONFIG_KEY_0: http.${{ github.server_url }}/.extraheader
+        GITHUB_TOKEN: ${{ github.event_name == 'push' && github.token || '' }}
         COMPARE_CHANGES_INCLUDE_RENAMED_PATHS: "${{ inputs.include-renamed-paths }}"
         COMPARE_CHANGES_OUTPUT_PATH: "${{ inputs.output-path }}"
       run: |
@@ -112,4 +98,4 @@ runs:
 outputs:
   changes:
     description: "Path to the JSON file with the changes array"
-    value: ${{ steps.run.outputs.changes || steps.run_push.outputs.changes }}
+    value: ${{ steps.find.outputs.changes }}
