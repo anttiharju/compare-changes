@@ -61,7 +61,7 @@ runs:
       run: |
         "$$GITHUB_ACTION_PATH/steps/verify.sh"
     - name: Filter changes
-      id: run
+      id: filter
       shell: sh
       env:
         BINARY: "${{ steps.check.outputs.directory }}/compare-changes"
@@ -73,4 +73,4 @@ runs:
 outputs:
   changes:
     description: "Path to the JSON file with the paths that match the pattern."
-    value: ${{ steps.run.outputs.changes }}
+    value: ${{ steps.filter.outputs.changes }}
