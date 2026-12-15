@@ -24,17 +24,17 @@ jobs:
         with:
           persist-credentials: false
       - name: Find changes
-        id: changes
-        uses: anttiharju/find-changes-action@v1
+        id: find
+        uses: anttiharju/find-changes-action@v2
       - name: Compare changes
         id: flake
-        uses: anttiharju/compare-changes-action@v1
+        uses: anttiharju/compare-changes-action@v2
         with:
           paths: |
             .cargo/zig/**
             flake.lock
             flake.nix
-          changes: ${{ steps.changes.outputs.array }}
+          changes: ${{ steps.find.outputs.changes }}
           validate: true
       - if: steps.flake.outputs.changed == 'true'
         name: Install Nix
@@ -137,14 +137,14 @@ jobs:
           fetch-tags: true
 
       - name: Find changes
-        id: changes
-        uses: anttiharju/find-changes-action@v1
+        id: find
+        uses: anttiharju/find-changes-action@v2
 
       - name: Detect changes
         id: changed
         uses: $/.github/actions/detect-changes
         with:
-          changes: ${{ steps.changes.outputs.array }}
+          changes: ${{ steps.find.outputs.changes }}
 
       - if: always() && !cancelled() && (steps.changed.outputs.rust == 'true' || steps.changed.outputs.release == 'true' || github.event_name == 'push')
         id: semantic
