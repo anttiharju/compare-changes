@@ -46,9 +46,9 @@ fn main() {
         })
     } else {
         let workflow = workflow.expect("workflow is required unless --find or --paths");
-        parse::get_paths(workflow).map(|paths| {
+        parse::get_paths(workflow, &args.workflow_key).map(|paths| {
             if args.debug {
-                println!("{}.on.push.paths:", workflow.display());
+                println!("{}.{}:", workflow.display(), args.workflow_key);
                 for path in &paths {
                     println!("- {}", path);
                 }

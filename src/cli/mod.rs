@@ -45,6 +45,10 @@ pub struct Args {
     #[arg(short, long, env = input_env("COMPARE_CHANGES_WORKFLOW"), value_name = "FILE", required_unless_present_any = ["find", "validate", "paths"], conflicts_with = "paths")]
     pub workflow: Option<PathBuf>,
 
+    /// Dot-separated YAML key for the list of path patterns in the workflow
+    #[arg(long, env = input_env("COMPARE_CHANGES_WORKFLOW_KEY"), default_value = "on.push.paths")]
+    pub workflow_key: String,
+
     /// Newline-separated comparison patterns, or one pattern with --filter (alternative to --workflow)
     #[arg(short, long, env = input_env("COMPARE_CHANGES_PATHS"), value_name = "PATHS", required_unless_present_any = ["find", "validate", "workflow"])]
     pub paths: Option<String>,

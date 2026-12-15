@@ -800,6 +800,47 @@ fn test_validate_excludes_ignored_files() {
 }
 
 #[test]
+fn test_workflow_key_selects_patterns() {
+    let temp = tempdir().unwrap();
+    fs::create_dir_all(temp.path().join(".github/workflows")).unwrap();
+    fs::write(
+        temp.path().join(".github/workflows/template.yml"),
+        "on:\n  push:\n    paths: ['docs/**']\n  pull_request:\n    paths: ['src/**']\n",
+    )
+    .unwrap();
+    let input = write_changes(&temp, &["src/main.rs"]);
+    let run = || {
+        let mut cmd = cargo_bin_cmd!("compare-changes");
+        cmd.current_dir(temp.path())
+            .env_remove("GITHUB_OUTPUT")
+            .env("COMPARE_CHANGES_WORKFLOW", "template.yml")
+            .env("COMPARE_CHANGES_WORKFLOW_KEY", "on.pull_request.paths")
+            .env("COMPARE_CHANGES_FILE", &input);
+        cmd
+    };
+    run()
+        .assert()
+        .success()
+        .stdout("path 'src/**' matched file 'src/main.rs'\nchanged=true\n");
+    run()
+        .env_remove("COMPARE_CHANGES_WORKFLOW_KEY")
+        .assert()
+        .success()
+        .stdout("changed=false\n");
+    run()
+        .args(["--workflow-key", "on.push.paths"])
+        .assert()
+        .success()
+        .stdout("changed=false\n");
+    for key in ["on.missing.paths", "on.pull_request"] {
+        let output = run().args(["--workflow-key", key]).output().unwrap();
+        assert!(!output.status.success());
+        assert!(String::from_utf8_lossy(&output.stderr).contains(key));
+        assert!(output.stdout.is_empty());
+    }
+}
+
+#[test]
 fn test_compare_environment_inputs() {
     let temp = prepare_workflow_with_patterns(&["docs/**"]);
     let input = write_changes(&temp, &["docs/guide.md"]);

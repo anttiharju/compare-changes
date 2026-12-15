@@ -2,23 +2,24 @@ use serde_json::Value;
 use std::fs;
 use std::path::Path;
 
-pub fn get_paths(wildcard: &Path) -> Result<Vec<String>, String> {
+pub fn get_paths(wildcard: &Path, key: &str) -> Result<Vec<String>, String> {
     let wildcard_contents = fs::read_to_string(wildcard).map_err(|e| format!("Failed to read wildcard file '{}': {}", wildcard.display(), e))?;
     let yaml: Value = serde_saphyr::from_str(&wildcard_contents).map_err(|e| format!("Failed to parse YAML in '{}': {}", wildcard.display(), e))?;
 
-    let paths = yaml
-        .get("on")
-        .and_then(|on| on.get("push"))
-        .and_then(|push| push.get("paths"))
-        .and_then(|paths| paths.as_array())
-        .map(|seq| seq.iter().filter_map(|v| v.as_str().map(|s| s.to_string())).collect::<Vec<String>>())
-        .unwrap_or_default();
-
-    if paths.is_empty() {
-        Err(format!("No on.push.paths found in '{}'", wildcard.display()))
-    } else {
-        Ok(paths)
-    }
+    let paths = key
+        .split('.')
+        .try_fold(&yaml, |node, part| node.get(part))
+        .and_then(Value::as_array)
+        .filter(|items| !items.is_empty())
+        .ok_or_else(|| format!("Expected a nonempty list of patterns at '{key}' in '{}'", wildcard.display()))?;
+    paths
+        .iter()
+        .map(|item| {
+            item.as_str()
+                .map(str::to_owned)
+                .ok_or_else(|| format!("Expected a string pattern at '{key}' in '{}'", wildcard.display()))
+        })
+        .collect()
 }
 
 pub fn get_files(path: &Path) -> Result<Vec<String>, String> {

@@ -10,9 +10,13 @@ inputs:
     required: false
     default: ""
   workflow:
-    description: "Workflow file under .github/workflows/. Uses the on.push.paths as input. Mutually exclusive with 'paths'; exactly one of the two must be set."
+    description: "Workflow file under .github/workflows/. Set either 'workflow' or 'paths', not both."
     required: false
     default: ""
+  workflow-key:
+    description: "Dot-separated YAML key for the list of path patterns in the workflow."
+    required: false
+    default: "on.push.paths"
   changes:
     description: "Path to a file with a JSON array of changed paths."
     required: true
@@ -65,6 +69,7 @@ runs:
       env:
         BINARY: "${{ steps.generate.outputs.directory }}/compare-changes"
         COMPARE_CHANGES_WORKFLOW: "${{ inputs.workflow }}"
+        COMPARE_CHANGES_WORKFLOW_KEY: "${{ inputs.workflow-key }}"
         COMPARE_CHANGES_PATHS: "${{ inputs.paths }}"
         COMPARE_CHANGES_FILE: "${{ inputs.changes }}"
         COMPARE_CHANGES_VALIDATE: "${{ inputs.validate }}"
@@ -72,5 +77,5 @@ runs:
         "$$BINARY"
 outputs:
   changed:
-    description: "Boolean indicating if any changed files match the configured paths (from 'paths' input or the workflow's on.push.paths)."
+    description: "True if a changed file matches a pattern from 'paths' or the selected workflow key."
     value: ${{ steps.run.outputs.changed }}

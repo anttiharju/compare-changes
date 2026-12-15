@@ -10,7 +10,9 @@ This is useful to introduce job and step granularity to your workflows. One can 
 ## Inputs
 
 Set `changes` to the `changes` output from [find-changes-action](https://github.com/anttiharju/find-changes-action) or [filter-changes-action](https://github.com/anttiharju/filter-changes-action) in the same job.
-Set `workflow` to a file under `.github/workflows/` to use its `on.push.paths` patterns.
+Set `workflow` to a file under `.github/workflows/`.
+By default, the action reads the patterns from `on.push.paths`.
+To use a different list, set `workflow-key` to its dot-separated YAML key, for example `on.pull_request.paths`.
 For inline patterns, set `paths` instead of `workflow`.
 
 Relative paths start at `$$GITHUB_WORKSPACE`.
