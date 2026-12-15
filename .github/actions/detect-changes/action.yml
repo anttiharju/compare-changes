@@ -2,7 +2,7 @@ name: "Detect changes"
 description: "Decide what steps need running based on changes"
 inputs:
   file:
-    description: "Path to the JSON file with the changed paths"
+    description: "Path to the JSON file with the changes array"
     required: true
 runs:
   using: "composite"
