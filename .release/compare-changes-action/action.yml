@@ -26,6 +26,9 @@ runs:
     - name: Generate target triple
       id: target
       shell: sh
+      env:
+        OS: ${{ runner.os }} # Possible values are Linux, Windows, or macOS.
+        ARCH: ${{ runner.arch }} # Possible values are X86, X64, ARM, or ARM64.
       run: |
         "$$GITHUB_ACTION_PATH/steps/target.sh"
     - name: Prepare cache

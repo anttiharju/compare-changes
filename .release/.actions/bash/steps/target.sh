@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-triple="$RUNNER_OS-$RUNNER_ARCH"
+triple="$OS-$ARCH"
 case "$triple" in
   Linux-ARM64) triple=aarch64-unknown-linux-musl ;;
   Linux-X64) triple=x86_64-unknown-linux-musl ;;
