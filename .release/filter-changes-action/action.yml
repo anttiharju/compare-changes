@@ -53,7 +53,7 @@ runs:
         LINUX_ARM_SHA: "$PKG_LINUX_ARM_SHA"
         LINUX_X64_SHA: "$PKG_LINUX_X64_SHA"
       run: |
-        "$$GITHUB_ACTION_PATH/steps/verify.sh"
+        "$$GITHUB_ACTION_PATH/steps/checksum.sh"
     - name: Filter changes
       id: filter
       shell: sh
