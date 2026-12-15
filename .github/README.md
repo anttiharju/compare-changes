@@ -27,6 +27,15 @@ CLI
 cargo install --features=cli compare-changes
 ```
 
+The CLI reads a JSON array of file paths from `--changes FILE`. It does not accept inline JSON or standard input.
+By default, `--find` and `--filter` create a unique JSON file in the current directory and print its path.
+The `--output-file` option specifies the destination instead.
+
+```sh
+filtered=$(compare-changes --filter --paths 'src/**' --changes changes.json)
+compare-changes --paths '**.rs' --changes "$filtered"
+```
+
 Library
 
 ```sh

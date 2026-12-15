@@ -29,7 +29,6 @@ fn main() {
 
     let workflow = args.workflow.as_ref();
     let inline_paths = args.paths.as_deref();
-    let changes = args.changes.as_ref().expect("changes is required unless --find");
 
     let paths_result = if args.filter {
         Ok(Vec::new())
@@ -64,6 +63,7 @@ fn main() {
         }
     };
 
+    let changes = args.changes.as_deref().expect("--changes is required for comparison and filtering");
     let files = match parse::get_files(changes) {
         Ok(files) => {
             if args.debug {

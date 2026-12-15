@@ -21,13 +21,10 @@ pub fn get_paths(wildcard: &Path) -> Result<Vec<String>, String> {
     }
 }
 
-pub fn get_files(changes: &str) -> Result<Vec<String>, String> {
-    let files = if changes == "-" {
-        serde_json::from_reader(std::io::stdin().lock())
-    } else {
-        serde_json::from_str(changes)
-    };
-    files.map_err(|e| format!("Failed to parse changes JSON array: {}", e))
+pub fn get_files(path: &Path) -> Result<Vec<String>, String> {
+    let file = fs::File::open(path).map_err(|error| format!("Failed to open changes file '{}': {error}", path.display()))?;
+    serde_json::from_reader(std::io::BufReader::new(file))
+        .map_err(|error| format!("Failed to parse changes JSON array in '{}': {error}", path.display()))
 }
 
 pub fn parse_inline_paths(input: &str) -> Result<Vec<String>, String> {

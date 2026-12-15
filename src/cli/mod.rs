@@ -21,7 +21,7 @@ pub struct Args {
     #[arg(long, default_value_t = false, requires = "find", conflicts_with_all = ["workflow", "paths", "changes", "validate", "filter"])]
     pub no_renames: bool,
 
-    /// Return a JSON array of changed files that match one path pattern
+    /// Write the changed paths that match one pattern to a JSON file
     #[arg(long, default_value_t = false, requires = "paths", conflicts_with_all = ["find", "validate", "workflow"])]
     pub filter: bool,
 
@@ -37,11 +37,11 @@ pub struct Args {
     #[arg(short, long, value_name = "PATHS", required_unless_present_any = ["find", "validate", "workflow"])]
     pub paths: Option<String>,
 
-    /// JSON array string, for example '["foo/bar", "baz"]', or - to read the array from standard input
-    #[arg(short, long, value_name = "JSON", required_unless_present_any = ["find", "validate"])]
-    pub changes: Option<String>,
+    /// Read the JSON array of changed paths from FILE
+    #[arg(short, long, value_name = "FILE", required_unless_present_any = ["find", "validate"])]
+    pub changes: Option<PathBuf>,
 
-    /// Write the JSON array of --find or --filter to FILE instead of the standard output
+    /// Write --find or --filter results to FILE. By default, create a unique file in the current directory and print its path
     #[arg(long, value_name = "FILE", requires = "array_output", value_parser = NonEmptyStringValueParser::new().map(PathBuf::from))]
     pub output_file: Option<PathBuf>,
 

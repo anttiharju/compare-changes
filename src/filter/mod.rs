@@ -17,8 +17,5 @@ pub fn run(pattern: &str, files: &[&str], output_file: Option<&Path>) -> Result<
     }
     let array = serde_json::to_string(&filtered).map_err(|error| format!("Failed to serialize filtered files: {}", error))?;
 
-    if !crate::output_file::write_if_requested(output_file, &array)? {
-        println!("array={}", array);
-    }
-    Ok(())
+    crate::output_file::write_changes(output_file, &array)
 }

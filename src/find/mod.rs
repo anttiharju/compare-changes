@@ -15,7 +15,7 @@ fn fetch_diff_base(event_name: &str, event_data: &Value) -> Result<Option<String
             };
 
             if before == INITIAL_PUSH_BEFORE {
-                println!("Detected initial commit - returning empty change set");
+                eprintln!("Detected initial commit - returning empty change set");
                 return Ok(None);
             }
 
@@ -29,7 +29,7 @@ fn fetch_diff_base(event_name: &str, event_data: &Value) -> Result<Option<String
                 return Err(format!("Warning: Error while fetching git history: {}", stderr.trim()));
             }
 
-            println!("Fetched diff base: {}", before);
+            eprintln!("Fetched diff base: {}", before);
             Ok(Some(before.to_string()))
         }
         _ => Err("find-changes only works on pull_request, merge_group, push events.".to_string()),
@@ -64,7 +64,7 @@ fn get_event_data(debug: bool) -> Result<Value, String> {
     let event_path = env::var("GITHUB_EVENT_PATH").map_err(|_| "Could not find event payload file.".to_string())?;
 
     if debug {
-        println!("Reading event from {}", event_path);
+        eprintln!("Reading event from {}", event_path);
     }
 
     let raw = fs::read_to_string(&event_path).map_err(|e| format!("Error reading event data: {}", e))?;
@@ -90,28 +90,11 @@ fn is_empty_payload(value: &Value) -> bool {
     }
 }
 
-fn print_changes(files: &[String]) {
-    let plural = if files.len() == 1 { "" } else { "s" };
-    if files.is_empty() {
-        println!("No changes found");
-        return;
-    }
-
-    println!("Found {} change{}:", files.len(), plural);
-    for file in files {
-        println!("{}", file);
-    }
-}
-
 pub fn run(debug: bool, no_renames: bool, output_file: Option<&Path>) -> Result<(), String> {
     let event_name = get_event_name()?;
     let event_data = get_event_data(debug)?;
     let diff_base = fetch_diff_base(&event_name, &event_data)?;
     let files = run_git_diff(diff_base.as_deref(), no_renames)?;
     let array = serde_json::to_string(&files).map_err(|e| format!("Failed to serialize changed files: {}", e))?;
-    if !crate::output_file::write_if_requested(output_file, &array)? {
-        print_changes(&files);
-    }
-
-    Ok(())
+    crate::output_file::write_changes(output_file, &array)
 }

@@ -1,8 +1,6 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-exec < "${FILE:?Set the changes input.}"
-
 debug_flag=""
 if [[ "$DEBUG" = "true" ]]; then
   debug_flag="--debug"
@@ -19,7 +17,7 @@ if [[ -z "$WORKFLOW" && -z "$PATHS" ]]; then
 fi
 
 if [[ -n "$WORKFLOW" ]]; then
-  "$BINARY" --workflow "$WORKFLOW" --changes - $debug_flag
+  "$BINARY" --workflow "$WORKFLOW" --changes "$FILE" $debug_flag
 else
-  "$BINARY" --paths "$PATHS" --changes - $debug_flag
+  "$BINARY" --paths "$PATHS" --changes "$FILE" $debug_flag
 fi
